@@ -1,7 +1,8 @@
 import React from "react";
 import { motion, useInView } from "framer-motion";
-import PortHarcourtMapComponent from "./PortHarcourtMapComponent";
+import PickarsShoppingBasket from "./PickarsShoppingBasket";
 // Constants provided for App download buttons
+
 export const IOS_URL = "https://apps.apple.com/ng/app/pickars/id6746796884";
 export const ANDROID_URL =
   "https://play.google.com/store/apps/details?id=com.pickars.app&hl=en";
@@ -13,7 +14,7 @@ const PackageDeliverySection: React.FC = () => {
   return (
     <section
       ref={ref}
-      className="relative overflow-hidden bg-[#FFF5F5] py-16 sm:py-24 md:py-32 font-['Lufga'] text-gray-900"
+      className="relative overflow-hidden bg-[#FFF5F5] pt-16 sm:pt-24 md:pt-32 font-['Lufga'] text-gray-900"
     >
       <div className="relative z-10 px-4 sm:px-6 max-w-7xl mx-auto">
         {/* ── HEADER ─────────────────────────────────────────────────────── */}
@@ -38,7 +39,7 @@ const PackageDeliverySection: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-4xl sm:text-6xl md:text-8xl font-black leading-[1.15] tracking-tight text-gray-900"
+            className="text-5xl sm:text-6xl md:text-8xl font-black leading-[1.15] tracking-tight text-gray-900"
           >
             Send packages starting at{" "}
             <span className="relative inline-block text-[#FF0000]">
@@ -55,20 +56,20 @@ const PackageDeliverySection: React.FC = () => {
             initial={{ opacity: 0, y: 15 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.2 }}
+            style={{ lineHeight: 1.8 }}
             className="mt-4 sm:mt-5 text-[16px] sm:text-[20px] text-gray-600 font-medium leading-relaxed max-w-2xl px-2 sm:px-0"
           >
-            Whether you run a busy online store or just need to drop a package
-            across town, Pickars connects you with a verified rider in minutes.
+            Need to ship items for your online business or send a parcel across
+            Port Harcourt? Pickars has a verified rider ready for you in
+            minutes.{" "}
           </motion.p>
 
-          {/* ── DOWNLOAD BUTTONS ────────────────────────────────────────── */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="mt-2 flex flex-row items-center justify-center gap-4 w-full"
+            className="mt-8 flex flex-row items-center justify-center gap-4 w-full"
           >
-            {/* App Store Button - Fit content, forced slightly longer */}
             <a
               href={IOS_URL}
               target="_blank"
@@ -113,16 +114,16 @@ const PackageDeliverySection: React.FC = () => {
             </a>
           </motion.div>
         </div>
-
-        {/* ── MAP CONTAINER ──────────────────────────────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.35 }}
-        >
-          <PortHarcourtMapComponent />
-        </motion.div>
       </div>
+
+      {/* ── MAP CONTAINER ──────────────────────────────────────────────── */}
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.7, delay: 0.35 }}
+      >
+        <PickarsShoppingBasket />
+      </motion.div>
     </section>
   );
 };
