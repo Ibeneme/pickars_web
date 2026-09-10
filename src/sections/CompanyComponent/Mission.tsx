@@ -1,10 +1,8 @@
 import React from "react";
-import { ANDROID_URL, IOS_URL } from "../../constants";
 import { motion, type Variants } from "framer-motion";
-import { FaApple } from "react-icons/fa";
-import { BiLogoPlayStore } from "react-icons/bi";
 import woman_and_phone from "../../assets/images/about/phone_in_pocket.jpeg";
 import photo from "../../assets/images/about/photo.svg";
+import DownloadButtons from "../../components/buttons/DownloadButtons";
 
 // Animation variants for cleaner code and staggered reveals
 const fadeUpVariant: Variants = {
@@ -27,7 +25,7 @@ const scaleInVariant: Variants = {
 
 export const Mission: React.FC = () => {
   return (
-    <section className="py-16 sm:py-20 md:py-24 bg-[#FFF5F5]">
+    <section className="py-16 sm:py-20 md:py-24 bg-[#fff]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 md:space-y-8">
         {/* Top Grid: Mission Content & First Image */}
         <div className="grid md:grid-cols-2 gap-6 md:gap-8 items-center">
@@ -68,39 +66,7 @@ export const Mission: React.FC = () => {
             </div>
 
             {/* App Download Buttons */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5 pb-4 mt-2">
-              {/* Google Play Button */}
-              <a
-                href={ANDROID_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white text-gray-900 px-5 py-3 rounded-xl font-semibold inline-flex items-center justify-center space-x-3 w-full sm:w-auto"
-              >
-                <BiLogoPlayStore className="w-6 h-6 shrink-0 text-gray-900" />
-                <div className="text-left">
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 font-medium">
-                    Download on
-                  </p>
-                  <p className="text-sm font-bold leading-none">Play Store</p>
-                </div>
-              </a>
-
-              {/* App Store Button */}
-              <a
-                href={IOS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-white text-gray-900 px-5 py-3 rounded-xl font-semibold inline-flex items-center justify-center space-x-3 w-full sm:w-auto"
-              >
-                <FaApple className="w-5 h-5 shrink-0 text-gray-900" />
-                <div className="text-left">
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 font-medium">
-                    Download on
-                  </p>
-                  <p className="text-sm font-bold leading-none">App Store</p>
-                </div>
-              </a>
-            </div>
+            <DownloadButtons dark="true" alignLeft="true" />
           </motion.div>
 
           {/* Right Column: First Image */}
