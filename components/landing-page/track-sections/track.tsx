@@ -56,7 +56,7 @@ const TrackComponent: React.FC = () => {
 
       {/* Main Flex Column Container */}
       <div className="flex flex-col w-full items-center pt-48 pb-12 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex w-full max-w-2xl flex-col items-center">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center">
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -84,10 +84,10 @@ const TrackComponent: React.FC = () => {
               {/* Heading */}
               <motion.h1
                 variants={itemVariants}
-                className="text-4xl font-black leading-none tracking-tight text-gray-900 sm:text-6xl md:text-6xl"
+                className="text-5xl font-black leading-none tracking-tight text-gray-900 sm:text-7xl md:text-9xl"
               >
-                Tracking your <span className="text-[#ff0000]">Package</span>{" "}
-                got easier
+                Track your package<span className="text-[#ff0000]"></span>{" "}
+                {/* got easier */} in transit.
               </motion.h1>
 
               {/* Subtitle */}

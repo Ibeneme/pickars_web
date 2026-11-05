@@ -8,6 +8,7 @@ import { createPageMetadata } from "@/utils/seo/metadata";
 import { pageSchema } from "@/utils/seo/schema";
 import RiderPage from "@/components/landing-page/home-sections/rider-svg";
 import HeroSection from "@/components/landing-page/home-sections/hero";
+import AboutUsHero from "@/components/landing-page/our-company-sections/aboutus-hero";
 
 const PATH = "/app/our-company";
 const TITLE = "About Us: Logistics made Easy";
@@ -36,6 +37,7 @@ export default function OurCompanyPage() {
     <div>
       <JsonLd data={schema} />
       {/* <HeroSection /> */}
+      <AboutUsHero />
       <CompanyHero />
       <CompanyMission />
       <CompanyCoreValues />

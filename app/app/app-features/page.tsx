@@ -7,6 +7,7 @@ import AppFeaturesNotifications from "@/components/landing-page/app-features-sec
 import { OG_IMAGES } from "@/utils/seo/config";
 import { createPageMetadata } from "@/utils/seo/metadata";
 import { mobileAppSchema, pageSchema } from "@/utils/seo/schema";
+import OurAppHero from "@/components/landing-page/app-features-section/our-app-hero";
 
 const PATH = "/app/app-features";
 const TITLE = "App Features: Live Tracking & Instant Booking";
@@ -50,6 +51,7 @@ export default function AppFeaturesPage() {
   return (
     <div className="relative bg-[#fff] selection:bg-red-600 selection:text-white">
       <JsonLd data={schema} />
+      <OurAppHero />
       <AppFeaturesHero />
       <AppFeaturesDeliveryOptions />
       <AppFeaturesNotifications />

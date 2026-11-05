@@ -9,7 +9,8 @@ import { RoughEdge } from "./Pickarsmosaic";
 /*  Theme                                                              */
 /* ------------------------------------------------------------------ */
 const RED = "#FFDBD3";
-const BG = RED;
+const BG = "#E2D6F7"; // light purple
+// const BG = RED;
 
 const VB_W = 1262;
 const VB_H = 1006;
@@ -403,7 +404,8 @@ export default function RiderPage() {
       </h1>
 
       {/* download buttons: more breathing room on mobile */}
-      <span className="mt-8 pb-6 md:mt-4 md:pb-[48px]">
+ {/* download buttons: relative, higher z-index, and pointer events enabled */}
+      <span className="relative z-20 mt-8 pb-6 md:mt-4 md:pb-[48px] pointer-events-auto">
         <DownloadButtons isHalf={true} iconSize={24} padding="h-13 w-13" />
       </span>
 
