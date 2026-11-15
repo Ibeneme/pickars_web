@@ -3,7 +3,7 @@ import axios from "axios";
 const API_BASE_URL = `https://pickurps-server.onrender.com/api/v1/admin/`;
 const API_BASE_URL_TRACK = `https://pickurps-server.onrender.com/api/`;
 //"http://localhost:5200/api/";
-// 1. Admin instance (Authenticated) http://www.pickars-api.org/api/
+
 const axiosInstance = axios.create({
     baseURL: API_BASE_URL,
     headers: { "Content-Type": "application/json" },
