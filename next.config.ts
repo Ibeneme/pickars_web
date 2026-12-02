@@ -4,10 +4,16 @@ const NO_INDEX = "noindex, nofollow, noarchive, nosnippet";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  // X-Frame-Options removed — CSP frame-ancestors below handles this with
+  // multi-origin support (BT production + local dev).
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000" },
+  {
+    key: "Content-Security-Policy",
+    value:
+      "frame-ancestors 'self' https://www.boringthinkers.com https://boringthinkers.com http://localhost:5173",
+  },
 ];
 
 const nextConfig: NextConfig = {
