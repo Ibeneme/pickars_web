@@ -11,7 +11,7 @@
  *        apps too) and emails the receipt to the booker.
  * The page never sees phone numbers, emails, card data or Delivery PINs.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { Bike, Check, CircleSlash, Clock3, CreditCard, Loader2, Lock, MapPin, Package, RefreshCw, ShieldCheck, Smartphone, X } from "lucide-react";
@@ -19,6 +19,7 @@ import navImage from "@/public/logo.svg";
 import GoogleMap from "@/components/track/GoogleMap";
 import type { LatLng } from "@/components/track/TileMap";
 import { ANDROID_URL, API_ORIGIN, IOS_URL } from "@/utils/constants";
+import { decodePolyline } from "@/utils/polyline";
 
 type Phase = "requested" | "assigned" | "in_transit" | "delivered" | "cancelled";
 type Point = Partial<LatLng> & { area?: string | null };
@@ -35,6 +36,8 @@ type Tracking = {
   rider: { firstName: string | null; plateNumber: string | null } | null;
   riderLocation: LatLng | null;
   eta: { minutes: number; to: "pickup" | "dropoff" } | null;
+  /** Encoded polylines along the streets (null → straight dashed fallback). */
+  route?: { planned: string | null; live: string | null };
   pickupPhotos: { url: string; uploadedAt: string | null }[];
   timestamps: { requestedAt: string | null; startedAt: string | null; deliveredAt: string | null; cancelledAt: string | null };
   refreshAfterSeconds: number | null;
@@ -196,31 +199,31 @@ export default function TrackClient() {
     setPay({ kind: "failed", message: r?.body?.message || "Payments are unavailable right now. Please try again." });
   };
 
+  const centered = state.kind !== "ok";
+
   return (
-    <div className="min-h-[100dvh] bg-[#f8f9fa] pb-28 text-[#121212]">
-      <header className="mx-auto flex max-w-lg items-center justify-between px-5 pt-5">
-        <Image src={navImage} alt="Pickars" className="h-8 w-auto" priority />
-        {state.kind === "ok" && state.t.code && (
-          <span className="rounded-full bg-white px-3 py-1.5 font-mono text-xs font-semibold tracking-wider text-slate-700 shadow-sm ring-1 ring-black/5">{state.t.code}</span>
-        )}
+    <div className="min-h-[100dvh] bg-[#F6F6F7] pb-32 text-[#121212] lg:pb-28">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Image src={navImage} alt="Pickars" className="h-7 w-auto" priority />
+          {state.kind === "ok" && state.t.code && (
+            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 font-mono text-xs font-semibold tracking-wider text-slate-700">{state.t.code}</span>
+          )}
+        </div>
       </header>
 
-      <main className="mx-auto max-w-lg px-4 pt-4">
+      <main className={`mx-auto px-4 pt-4 sm:px-6 sm:pt-6 ${centered ? "max-w-lg" : "max-w-6xl"}`}>
         {state.kind === "loading" && <Skeleton />}
-        {state.kind === "invalid" && <Notice icon={<X className="h-7 w-7 text-white" />} title="Link not found" text="This tracking link isn't valid. Ask the sender to share it again." />}
+        {state.kind === "invalid" && <Notice icon={<X className="h-6 w-6 text-white" />} title="Link not found" text="This tracking link isn't valid. Ask the sender to share it again." />}
         {state.kind === "unavailable" && (
-          <Notice icon={<RefreshCw className="h-7 w-7 text-white" />} title="Tracking is temporarily unavailable" text="We couldn't reach live tracking right now. Your link is fine — please try again in a few minutes.">
-            <button onClick={() => (setState({ kind: "loading" }), load())} className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#121212] px-5 py-2.5 text-sm font-semibold text-white hover:bg-black">
-              <RefreshCw className="h-4 w-4" /> Try again
-            </button>
+          <Notice icon={<RefreshCw className="h-6 w-6 text-white" />} title="Tracking is temporarily unavailable" text="We couldn't reach live tracking right now. Your link is fine — please try again in a few minutes.">
+            <RetryButton onClick={() => (setState({ kind: "loading" }), load())} />
           </Notice>
         )}
-        {state.kind === "expired" && <Notice icon={<Clock3 className="h-7 w-7 text-white" />} title="Link expired" text="Tracking links stop working a few days after the delivery ends." />}
+        {state.kind === "expired" && <Notice icon={<Clock3 className="h-6 w-6 text-white" />} title="Link expired" text="Tracking links stop working a few days after the delivery ends." />}
         {state.kind === "error" && (
-          <Notice icon={<RefreshCw className="h-7 w-7 text-white" />} title="Can't load tracking" text="Check your connection and try again.">
-            <button onClick={() => (setState({ kind: "loading" }), load())} className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#121212] px-5 py-2.5 text-sm font-semibold text-white hover:bg-black">
-              <RefreshCw className="h-4 w-4" /> Try again
-            </button>
+          <Notice icon={<RefreshCw className="h-6 w-6 text-white" />} title="Can't load tracking" text="Check your connection and try again.">
+            <RetryButton onClick={() => (setState({ kind: "loading" }), load())} />
           </Notice>
         )}
         {state.kind === "ok" && <TrackingView t={state.t} at={state.at} onPhoto={setViewer} pay={pay} onPay={startPayment} />}
@@ -228,9 +231,9 @@ export default function TrackClient() {
 
       {/* Download banner */}
       <div className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(env(safe-area-inset-bottom),12px)]">
-        <div className="mx-auto flex max-w-lg items-center gap-3 rounded-2xl bg-[#121212] px-4 py-3 text-white shadow-[0_10px_40px_-12px_rgba(0,0,0,0.6)]">
+        <div className="mx-auto flex max-w-lg items-center gap-3 rounded-2xl border border-white/10 bg-[#121212] px-4 py-3 text-white">
           <Smartphone className="h-5 w-5 shrink-0 text-[#FF0000]" />
-          <p className="flex-1 text-xs leading-snug text-white/80">
+          <p className="flex-1 text-xs leading-snug text-white/75">
             <span className="font-semibold text-white">Send with Pickars.</span> Fast, trackable deliveries.
           </p>
           <a href={IOS_URL} target="_blank" rel="noopener noreferrer" className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#121212] hover:bg-slate-100">
@@ -243,7 +246,7 @@ export default function TrackClient() {
       </div>
 
       {viewer && (
-        <button className="fixed inset-0 z-30 flex items-center justify-center bg-black/85 p-4" onClick={() => setViewer(null)} aria-label="Close photo">
+        <button className="fixed inset-0 z-30 flex items-center justify-center bg-black/90 p-4" onClick={() => setViewer(null)} aria-label="Close photo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={viewer} alt="Parcel photo" className="max-h-full max-w-full rounded-xl object-contain" referrerPolicy="no-referrer" />
         </button>
@@ -252,40 +255,78 @@ export default function TrackClient() {
   );
 }
 
+/** Route line joined to the pins at both ends (Google snaps routes to the nearest road). */
+const joined = (start: LatLng | null, path: LatLng[], end: LatLng | null): LatLng[] | null => {
+  if (path.length < 2) return null;
+  const same = (a: LatLng, b: LatLng) => Math.abs(a.lat - b.lat) < 1e-6 && Math.abs(a.lng - b.lng) < 1e-6;
+  const out = [...path];
+  if (start && !same(start, out[0])) out.unshift(start);
+  if (end && !same(end, out[out.length - 1])) out.push(end);
+  return out;
+};
+
+const CARD = "rounded-2xl border border-slate-200 bg-white";
+const LABEL = "text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400";
+
 function TrackingView({ t, at, onPhoto, pay, onPay }: { t: Tracking; at: number; onPhoto: (u: string) => void; pay: PayState; onPay: () => void }) {
   const head = HEADLINE[t.phase];
   const finished = t.phase === "delivered" || t.phase === "cancelled";
-  const rider = t.riderLocation;
+  const rider = finished ? null : t.riderLocation;
   const pickups = t.pickups && t.pickups.length ? t.pickups : [t.pickup];
   const multiPickup = t.mode === "multi_pickup" && pickups.length > 1;
-  const pickupPts = pickups.map(ll).filter((p): p is LatLng => !!p);
-  const heading = t.eta?.to === "pickup" ? ll(pickups[0]) : ll(t.dropoffs[0]);
-  const hasMap = pickupPts.length > 0 || t.dropoffs.some((d) => ll(d));
+
+  // Stable objects between polls (keyed by value), so the map only redraws what changed.
+  const pickupsKey = JSON.stringify(pickups.map((p) => [p.lat, p.lng]));
+  const dropoffsKey = JSON.stringify(t.dropoffs.map((p) => [p.lat, p.lng]));
+  const pickupPts = useMemo(() => pickups.map(ll).filter((p): p is LatLng => !!p), [pickupsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dropoffPts = useMemo(() => t.dropoffs.map(ll).filter((p): p is LatLng => !!p), [dropoffsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const riderPt = useMemo(() => (rider ? { lat: rider.lat, lng: rider.lng } : null), [rider?.lat, rider?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
+  const heading = useMemo(
+    () => (finished ? null : t.eta?.to === "pickup" ? pickupPts[0] ?? null : dropoffPts[0] ?? null),
+    [finished, t.eta?.to, pickupPts, dropoffPts],
+  );
+  const plannedRoute = useMemo(() => {
+    const stops = [...pickupPts, ...dropoffPts];
+    return joined(stops[0] ?? null, decodePolyline(t.route?.planned), stops[stops.length - 1] ?? null);
+  }, [t.route?.planned, pickupPts, dropoffPts]);
+  const liveRoute = useMemo(() => (riderPt ? joined(riderPt, decodePolyline(t.route?.live), heading) : null), [t.route?.live, riderPt, heading]);
+  const hasMap = pickupPts.length > 0 || dropoffPts.length > 0;
 
   return (
-    <div className="space-y-3">
-      <section className="overflow-hidden rounded-[28px] bg-white shadow-[0_20px_60px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/5">
-        {hasMap && (
-          <div className="h-[42vh] min-h-[260px]">
-            <GoogleMap pickups={pickupPts} dropoffs={t.dropoffs.map(ll).filter((p): p is LatLng => !!p)} rider={finished ? null : rider} heading={finished ? null : heading} />
+    <div className={hasMap ? "grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-6" : "mx-auto max-w-lg"}>
+      {hasMap && (
+        <section className={`${CARD} overflow-hidden lg:sticky lg:top-20`}>
+          <div className="h-[46vh] min-h-[280px] lg:h-[calc(100dvh-11rem)] lg:min-h-[480px]">
+            <GoogleMap pickups={pickupPts} dropoffs={dropoffPts} rider={riderPt} heading={heading} route={plannedRoute} liveRoute={liveRoute} />
           </div>
-        )}
+          <MapLegend live={!!riderPt} />
+        </section>
+      )}
 
-        <div className="px-5 pb-5 pt-4">
+      <div className="space-y-4">
+        <section className={`${CARD} p-5`}>
           <div className="flex items-start gap-3">
-            <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${t.phase === "delivered" ? "bg-emerald-500" : t.phase === "cancelled" ? "bg-slate-400" : "bg-[#121212]"}`}>
+            <span
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                t.phase === "delivered" ? "bg-emerald-600" : t.phase === "cancelled" ? "bg-slate-400" : "bg-[#121212]"
+              }`}
+            >
               {t.phase === "delivered" ? <Check className="h-5 w-5 text-white" /> : t.phase === "cancelled" ? <CircleSlash className="h-5 w-5 text-white" /> : <Bike className="h-5 w-5 text-white" />}
             </span>
             <div className="min-w-0 flex-1">
               <h1 className="text-lg font-bold leading-tight">{head.title}</h1>
-              <p className="mt-0.5 text-sm text-slate-500">
-                {t.phase === "delivered" && t.timestamps.deliveredAt ? `Delivered ${time(t.timestamps.deliveredAt)}` : t.phase === "cancelled" && t.timestamps.cancelledAt ? `Cancelled ${time(t.timestamps.cancelledAt)}` : head.sub}
+              <p className="mt-1 text-sm leading-snug text-slate-500">
+                {t.phase === "delivered" && t.timestamps.deliveredAt
+                  ? `Delivered ${time(t.timestamps.deliveredAt)}`
+                  : t.phase === "cancelled" && t.timestamps.cancelledAt
+                    ? `Cancelled ${time(t.timestamps.cancelledAt)}`
+                    : head.sub}
               </p>
             </div>
             {t.eta && !finished && (
-              <div className="text-right">
+              <div className="shrink-0 rounded-xl border border-slate-200 px-3 py-2 text-center">
                 <div className="text-xl font-bold leading-none">~{t.eta.minutes}</div>
-                <div className="text-[11px] uppercase tracking-wider text-slate-500">min</div>
+                <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">min</div>
               </div>
             )}
           </div>
@@ -293,70 +334,107 @@ function TrackingView({ t, at, onPhoto, pay, onPay }: { t: Tracking; at: number;
           {t.phase !== "cancelled" && <Steps steps={t.steps} />}
 
           {t.rider && (
-            <div className="mt-4 flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-black/5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#121212] text-sm font-bold text-white">{(t.rider.firstName || "R").charAt(0)}</span>
-              <div className="flex-1">
-                <div className="text-sm font-semibold">{t.rider.firstName || "Your rider"}</div>
+            <div className="mt-5 flex items-center gap-3 border-t border-slate-100 pt-4">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#121212] text-sm font-bold text-white">{(t.rider.firstName || "R").charAt(0).toUpperCase()}</span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold">{t.rider.firstName || "Your rider"}</div>
                 <div className="text-xs text-slate-500">Pickars rider</div>
               </div>
-              {t.rider.plateNumber && <span className="rounded-md bg-white px-2 py-1 font-mono text-xs font-bold tracking-wider ring-1 ring-black/10">{t.rider.plateNumber}</span>}
+              {t.rider.plateNumber && <span className="rounded-md border border-slate-300 bg-white px-2 py-1 font-mono text-xs font-bold tracking-wider">{t.rider.plateNumber}</span>}
             </div>
           )}
-        </div>
-      </section>
-
-      <PaymentCard t={t} pay={pay} onPay={onPay} />
-
-      <section className="rounded-[24px] bg-white px-5 py-4 shadow-sm ring-1 ring-black/5">
-        {multiPickup && (
-          <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            {pickups.length} pickups → 1 drop-off
-          </div>
-        )}
-        {pickups.map((p, i) => (
-          <Stop
-            key={`p${i}`}
-            icon={
-              multiPickup ? (
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#121212] text-[10px] font-bold text-white">{i + 1}</span>
-              ) : (
-                <span className="h-2.5 w-2.5 rounded-full bg-[#121212]" />
-              )
-            }
-            label={multiPickup ? `Pickup ${i + 1}` : "Pickup"}
-            value={p.area || "Pickup point"}
-          />
-        ))}
-        {t.dropoffs.map((d, i) => (
-          <Stop key={i} icon={<MapPin className="h-4 w-4 text-[#FF0000]" />} label={t.dropoffs.length > 1 ? `Drop-off ${i + 1}` : "Drop-off"} value={d.area || "Drop-off point"} />
-        ))}
-      </section>
-
-      {t.pickupPhotos.length > 0 && (
-        <section className="rounded-[24px] bg-white px-5 py-4 shadow-sm ring-1 ring-black/5">
-          <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-            <Package className="h-4 w-4" /> Parcel photos ({t.pickupPhotos.length})
-          </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {t.pickupPhotos.map((p) => (
-              <button key={p.url} onClick={() => onPhoto(p.url)} className="shrink-0 overflow-hidden rounded-xl ring-1 ring-black/10" aria-label="View parcel photo">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.url} alt="Parcel photo taken at pickup" className="h-20 w-20 object-cover" referrerPolicy="no-referrer" loading="lazy" />
-              </button>
-            ))}
-          </div>
         </section>
-      )}
 
-      <p className="flex items-center justify-center gap-1.5 pt-1 text-center text-xs text-slate-400">
-        {t.live ? (
-          <>
-            <Loader2 className="h-3 w-3 animate-spin" /> Live · updated {new Intl.DateTimeFormat("en-NG", { hour: "numeric", minute: "2-digit", second: "2-digit" }).format(at)}
-          </>
-        ) : (
-          "Live tracking has ended for this delivery."
+        <PaymentCard t={t} pay={pay} onPay={onPay} />
+
+        <section className={`${CARD} p-5`}>
+          <div className="mb-3 flex items-center justify-between">
+            <span className={LABEL}>Route</span>
+            <span className="text-xs font-medium text-slate-500">
+              {multiPickup ? `${pickups.length} pickups → 1 drop-off` : t.dropoffs.length > 1 ? `1 pickup → ${t.dropoffs.length} drop-offs` : "1 pickup → 1 drop-off"}
+            </span>
+          </div>
+          <ol>
+            {pickups.map((p, i) => (
+              <Stop
+                key={`p${i}`}
+                kind="pickup"
+                number={multiPickup ? i + 1 : null}
+                label={multiPickup ? `Pickup ${i + 1}` : "Pickup"}
+                value={p.area || "Pickup point"}
+                last={false}
+              />
+            ))}
+            {t.dropoffs.map((d, i) => (
+              <Stop
+                key={`d${i}`}
+                kind="dropoff"
+                number={t.dropoffs.length > 1 ? i + 1 : null}
+                label={t.dropoffs.length > 1 ? `Drop-off ${i + 1}` : "Drop-off"}
+                value={d.area || "Drop-off point"}
+                last={i === t.dropoffs.length - 1}
+              />
+            ))}
+          </ol>
+        </section>
+
+        {t.pickupPhotos.length > 0 && (
+          <section className={`${CARD} p-5`}>
+            <div className="mb-3 flex items-center gap-2">
+              <Package className="h-4 w-4 text-slate-400" />
+              <span className={LABEL}>Parcel photos ({t.pickupPhotos.length})</span>
+            </div>
+            <div className="grid grid-cols-4 gap-2 sm:grid-cols-5 lg:grid-cols-4">
+              {t.pickupPhotos.map((p, i) => (
+                <button
+                  key={p.url}
+                  onClick={() => onPhoto(p.url)}
+                  className="aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100 transition hover:opacity-90 focus:outline-none focus-visible:border-[#121212]"
+                  aria-label={`View parcel photo ${i + 1}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.url} alt={`Parcel photo ${i + 1} taken at pickup`} className="h-full w-full object-cover" referrerPolicy="no-referrer" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          </section>
         )}
-      </p>
+
+        <p className="flex items-center justify-center gap-1.5 text-center text-xs text-slate-400">
+          {t.live ? (
+            <>
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF0000] opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF0000]" />
+              </span>
+              Live · updated {new Intl.DateTimeFormat("en-NG", { hour: "numeric", minute: "2-digit", second: "2-digit" }).format(at)}
+            </>
+          ) : (
+            "Live tracking has ended for this delivery."
+          )}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function MapLegend({ live }: { live: boolean }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 px-4 py-2.5 text-[11px] font-medium text-slate-500">
+      <span className="flex items-center gap-1.5">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#121212]" /> Pickup
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#FF0000]" /> Drop-off
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="h-[3px] w-4 rounded bg-[#121212]/60" /> Route
+      </span>
+      {live && (
+        <span className="flex items-center gap-1.5">
+          <span className="h-[3px] w-4 rounded bg-[#FF0000]" /> Rider
+        </span>
+      )}
     </div>
   );
 }
@@ -367,10 +445,10 @@ function PaymentCard({ t, pay, onPay }: { t: Tracking; pay: PayState; onPay: () 
   const paid = p.paid || pay.kind === "paid";
   if (!paid && !p.canPay && pay.kind !== "verifying") return null;
   return (
-    <section className="rounded-[24px] bg-white px-5 py-4 shadow-sm ring-1 ring-black/5" aria-live="polite">
+    <section className={`${CARD} p-5`} aria-live="polite">
       {paid ? (
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600">
             <Check className="h-5 w-5 text-white" strokeWidth={3} />
           </span>
           <div>
@@ -384,16 +462,16 @@ function PaymentCard({ t, pay, onPay }: { t: Tracking; pay: PayState; onPay: () 
         </div>
       ) : (
         <>
-          <div className="flex items-end justify-between">
+          <div className="flex items-end justify-between gap-3">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Amount due</div>
-              <div className="text-2xl font-bold">{naira(p.amountDue)}</div>
+              <div className={LABEL}>Amount due</div>
+              <div className="mt-1 text-2xl font-bold leading-none">{naira(p.amountDue)}</div>
             </div>
-            <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200">Unpaid</span>
+            <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">Unpaid</span>
           </div>
-          {pay.kind === "failed" && <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{pay.message}</p>}
+          {pay.kind === "failed" && <p className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{pay.message}</p>}
           {pay.kind === "pending" && (
-            <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
               Your payment is still processing. This page updates automatically once it&apos;s confirmed.
             </p>
           )}
@@ -405,7 +483,7 @@ function PaymentCard({ t, pay, onPay }: { t: Tracking; pay: PayState; onPay: () 
             {pay.kind === "starting" ? <Loader2 className="h-5 w-5 animate-spin" /> : <CreditCard className="h-5 w-5" />}
             {pay.kind === "starting" ? "Opening secure checkout…" : `Pay ${naira(p.amountDue)} now`}
           </button>
-          <p className="mt-2.5 flex items-center justify-center gap-1.5 text-center text-xs text-slate-500">
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-slate-500">
             <Lock className="h-3.5 w-3.5" /> Card, bank transfer or USSD via Paystack <ShieldCheck className="h-3.5 w-3.5" />
           </p>
         </>
@@ -415,25 +493,27 @@ function PaymentCard({ t, pay, onPay }: { t: Tracking; pay: PayState; onPay: () 
 }
 
 function Steps({ steps }: { steps: Tracking["steps"] }) {
+  const n = Math.max(steps.length, 1);
   const current = Math.max(0, steps.findIndex((s) => s.current));
   const allDone = steps.every((s, i) => s.done || (i === steps.length - 1 && s.current));
-  const pct = allDone ? 100 : (current / (steps.length - 1)) * 100;
+  const pct = allDone ? 100 : n > 1 ? (current / (n - 1)) * 100 : 0;
+  const inset = `${50 / n}%`; // the rail runs from the centre of the first dot to the centre of the last
   return (
-    <div className="relative mt-5" aria-label={`Progress: ${steps.find((s) => s.current)?.label ?? ""}`}>
-      <div className="absolute left-[12.5%] right-[12.5%] top-[10px] h-[3px] rounded bg-slate-200">
-        <div className="h-full rounded bg-[#FF0000] transition-all duration-700" style={{ width: `${pct}%` }} />
+    <div className="relative mt-6" aria-label={`Progress: ${steps.find((s) => s.current)?.label ?? ""}`}>
+      <div className="absolute top-[10px] h-[2px] bg-slate-200" style={{ left: inset, right: inset }}>
+        <div className="h-full bg-[#FF0000] transition-all duration-700" style={{ width: `${pct}%` }} />
       </div>
-      <ol className="relative grid grid-cols-4">
+      <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
         {steps.map((s) => (
-          <li key={s.key} className="flex flex-col items-center gap-1.5">
+          <li key={s.key} className="flex flex-col items-center gap-2">
             <span
               className={`flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 ${
-                s.done ? "border-[#121212] bg-[#121212]" : s.current ? "border-[#FF0000] bg-white shadow-[0_0_0_4px_rgba(255,0,0,0.12)]" : "border-slate-300 bg-white"
+                s.done ? "border-[#121212] bg-[#121212]" : s.current ? "border-[#FF0000] bg-white" : "border-slate-300 bg-white"
               }`}
             >
               {s.done ? <Check className="h-3 w-3 text-white" strokeWidth={3} /> : s.current ? <span className="h-2 w-2 rounded-full bg-[#FF0000]" /> : null}
             </span>
-            <span className={`text-center text-[11px] ${s.current ? "font-bold text-[#121212]" : s.done ? "font-medium text-slate-600" : "text-slate-400"}`}>{s.label}</span>
+            <span className={`px-0.5 text-center text-[11px] leading-tight ${s.current ? "font-bold text-[#121212]" : s.done ? "font-medium text-slate-600" : "text-slate-400"}`}>{s.label}</span>
           </li>
         ))}
       </ol>
@@ -441,24 +521,39 @@ function Steps({ steps }: { steps: Tracking["steps"] }) {
   );
 }
 
-function Stop({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+function Stop({ kind, number, label, value, last }: { kind: "pickup" | "dropoff"; number: number | null; label: string; value: string; last: boolean }) {
   return (
-    <div className="flex items-center gap-3 py-2">
-      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100">{icon}</span>
-      <div className="min-w-0">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</div>
+    <li className="relative flex gap-3 pb-4 last:pb-0">
+      {!last && <span className="absolute bottom-0 left-[13px] top-7 w-px bg-slate-200" aria-hidden />}
+      <span
+        className={`relative z-[1] flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${
+          kind === "pickup" ? "bg-[#121212]" : "bg-[#FF0000]"
+        }`}
+      >
+        {number ?? (kind === "pickup" ? <span className="h-2 w-2 rounded-full bg-white" /> : <MapPin className="h-3.5 w-3.5" />)}
+      </span>
+      <div className="min-w-0 pt-0.5">
+        <div className={LABEL}>{label}</div>
         <div className="truncate text-sm font-medium">{value}</div>
       </div>
-    </div>
+    </li>
+  );
+}
+
+function RetryButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#121212] px-5 py-2.5 text-sm font-semibold text-white hover:bg-black">
+      <RefreshCw className="h-4 w-4" /> Try again
+    </button>
   );
 }
 
 function Notice({ icon, title, text, children }: { icon: React.ReactNode; title: string; text: string; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-[28px] bg-white px-6 py-14 text-center shadow-sm ring-1 ring-black/5">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#121212]">{icon}</span>
+    <div className={`${CARD} flex flex-col items-center px-6 py-14 text-center`}>
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#121212]">{icon}</span>
       <h1 className="mt-4 text-lg font-bold">{title}</h1>
-      <p className="mt-1 text-sm text-slate-500">{text}</p>
+      <p className="mt-1 max-w-xs text-sm text-slate-500">{text}</p>
       {children}
     </div>
   );
@@ -466,12 +561,12 @@ function Notice({ icon, title, text, children }: { icon: React.ReactNode; title:
 
 function Skeleton() {
   return (
-    <div className="animate-pulse overflow-hidden rounded-[28px] bg-white ring-1 ring-black/5">
-      <div className="h-[42vh] min-h-[260px] bg-slate-200" />
-      <div className="space-y-3 p-5">
+    <div className="animate-pulse space-y-4">
+      <div className={`${CARD} h-[46vh] min-h-[280px] bg-slate-100`} />
+      <div className={`${CARD} space-y-3 p-5`}>
         <div className="h-5 w-2/3 rounded bg-slate-200" />
         <div className="h-4 w-1/2 rounded bg-slate-200" />
-        <div className="h-10 rounded-2xl bg-slate-100" />
+        <div className="h-10 rounded-xl bg-slate-100" />
       </div>
     </div>
   );
