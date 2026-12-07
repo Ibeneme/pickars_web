@@ -23,4 +23,4 @@ export const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").r
  * Cloud to HTTP referrers https://pickars.com/* and https://www.pickars.com/*
  * and to the Maps JavaScript API. Override with NEXT_PUBLIC_GOOGLE_MAPS_API_KEY.
  */
-export const GOOGLE_MAPS_BROWSER_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "AIzaSyCetoHcAPeXll2spEivkAg7E2I4lATY0nE";
+export const GOOGLE_MAPS_BROWSER_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
