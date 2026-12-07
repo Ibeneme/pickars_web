@@ -22,5 +22,10 @@ export const PUBLIC_ROUTES: SitemapRoute[] = [
   { path: "/app/delete-account", changeFrequency: "yearly", priority: 0.2 },
 ];
 
-/** Paths that must be kept out of search results and crawlers. */
-export const PRIVATE_PATHS = ["/admin", "/investors", "/auth", "/api"] as const;
+/**
+ * Paths that must be kept out of search results and crawlers. These also
+ * render without the marketing Navbar/Footer (see MainLayout) — /pay is the
+ * focused pay-by-link checkout for WhatsApp orders, /track the public live
+ * tracking page shared from the app.
+ */
+export const PRIVATE_PATHS = ["/admin", "/investors", "/auth", "/api", "/pay", "/track"] as const;
