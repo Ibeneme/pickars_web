@@ -3,8 +3,9 @@
 /**
  * Tiny dependency-free map: fits all points, draws raster tiles (OpenStreetMap
  * by default — set NEXT_PUBLIC_MAP_TILE_URL to use another provider), the
- * pickup / drop-off pins, the rider and a dashed line to where the rider is
- * heading. Re-fits as the rider moves. No API key, no tracking scripts.
+ * pickup / drop-off pins, the rider, the street route (dark) and the rider's
+ * live route (red) when the server sends them — otherwise a dashed line to
+ * where the rider is heading. Re-fits as the rider moves. No API key, no tracking scripts.
  * Tiles get only the site origin as Referer (never the /track/<token> path).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -15,6 +16,8 @@ type Props = {
   dropoffs: LatLng[];
   rider?: LatLng | null;
   heading?: LatLng | null;
+  route?: LatLng[] | null;
+  liveRoute?: LatLng[] | null;
 };
 
 const TILE = 256;
@@ -27,7 +30,7 @@ const project = (p: LatLng, z: number) => {
   return { x: ((p.lng + 180) / 360) * scale, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * scale };
 };
 
-export default function TileMap({ pickups, dropoffs, rider, heading }: Props) {
+export default function TileMap({ pickups, dropoffs, rider, heading, route, liveRoute }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 360, h: 320 });
 
@@ -41,7 +44,10 @@ export default function TileMap({ pickups, dropoffs, rider, heading }: Props) {
     return () => ro.disconnect();
   }, []);
 
-  const points = useMemo(() => [...pickups, ...dropoffs, rider].filter((p): p is LatLng => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng)), [pickups, dropoffs, rider]);
+  const points = useMemo(
+    () => [...pickups, ...dropoffs, rider, ...(route || [])].filter((p): p is LatLng => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng)),
+    [pickups, dropoffs, rider, route],
+  );
 
   const view = useMemo(() => {
     if (!points.length) return null;
@@ -85,17 +91,41 @@ export default function TileMap({ pickups, dropoffs, rider, heading }: Props) {
   };
   const r = at(rider);
   const h = at(heading);
+  const svgPath = (pts?: LatLng[] | null) => {
+    if (!pts || pts.length < 2 || !view) return "";
+    return pts
+      .map((p, i) => {
+        const q = at(p)!;
+        return `${i ? "L" : "M"}${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+      })
+      .join(" ");
+  };
+  const routeD = svgPath(route);
+  const liveD = r ? svgPath(liveRoute) : "";
 
   return (
     <div ref={box} className="relative h-full w-full overflow-hidden bg-[#e9ecef]" role="img" aria-label="Map of the delivery route">
       {tiles.map((t) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={t.key} src={t.src} alt="" draggable={false} referrerPolicy="origin" className="pointer-events-none absolute select-none" style={{ left: t.x, top: t.y, width: TILE, height: TILE }} />
+        <img key={t.key} src={t.src} alt="" draggable={false} referrerPolicy="origin" onError={(e) => (e.currentTarget.style.visibility = "hidden")} className="pointer-events-none absolute select-none" style={{ left: t.x, top: t.y, width: TILE, height: TILE }} />
       ))}
 
-      {r && h && (
-        <svg className="pointer-events-none absolute inset-0 h-full w-full">
-          <line x1={r.x} y1={r.y} x2={h.x} y2={h.y} stroke="#121212" strokeWidth={3} strokeDasharray="6 7" strokeLinecap="round" opacity={0.7} />
+      {(routeD || liveD || (r && h)) && (
+        <svg className="pointer-events-none absolute inset-0 h-full w-full" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          {routeD && (
+            <g opacity={r ? 0.55 : 0.9}>
+              <path d={routeD} stroke="#ffffff" strokeWidth={8} />
+              <path d={routeD} stroke="#121212" strokeWidth={5} />
+            </g>
+          )}
+          {liveD ? (
+            <g>
+              <path d={liveD} stroke="#ffffff" strokeWidth={8} />
+              <path d={liveD} stroke="#FF0000" strokeWidth={5} />
+            </g>
+          ) : (
+            r && h && <line x1={r.x} y1={r.y} x2={h.x} y2={h.y} stroke="#121212" strokeWidth={3} strokeDasharray="6 7" opacity={0.7} />
+          )}
         </svg>
       )}
 
@@ -104,9 +134,9 @@ export default function TileMap({ pickups, dropoffs, rider, heading }: Props) {
         return p ? (
           <Pin key={`p${i}`} x={p.x} y={p.y} label={pickups.length > 1 ? `Pickup ${i + 1}` : "Pickup"}>
             {pickups.length > 1 ? (
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#121212] text-[10px] font-bold text-white shadow">{i + 1}</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#121212] text-[10px] font-bold text-white">{i + 1}</span>
             ) : (
-              <span className="block h-3.5 w-3.5 rounded-full border-[3px] border-white bg-[#121212] shadow" />
+              <span className="block h-3.5 w-3.5 rounded-full border-[3px] border-white bg-[#121212]" />
             )}
           </Pin>
         ) : null;
@@ -115,7 +145,7 @@ export default function TileMap({ pickups, dropoffs, rider, heading }: Props) {
         const p = at(d);
         return p ? (
           <Pin key={i} x={p.x} y={p.y} label={`Drop-off ${dropoffs.length > 1 ? i + 1 : ""}`}>
-            <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#FF0000] text-[10px] font-bold text-white shadow">{dropoffs.length > 1 ? i + 1 : "●"}</span>
+            <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#FF0000] text-[10px] font-bold text-white">{dropoffs.length > 1 ? i + 1 : "●"}</span>
           </Pin>
         ) : null;
       })}
@@ -123,7 +153,7 @@ export default function TileMap({ pickups, dropoffs, rider, heading }: Props) {
         <Pin x={r.x} y={r.y} label="Rider">
           <span className="relative flex h-9 w-9 items-center justify-center">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF0000] opacity-25" />
-            <span className="relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#121212] text-white shadow-lg">
+            <span className="relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#121212] text-white">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="5.5" cy="17.5" r="3.5" />
                 <circle cx="18.5" cy="17.5" r="3.5" />
@@ -141,7 +171,8 @@ export default function TileMap({ pickups, dropoffs, rider, heading }: Props) {
 
 function Pin({ x, y, label, children }: { x: number; y: number; label: string; children: React.ReactNode }) {
   return (
-    <div className="absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-700 ease-out" style={{ left: x, top: y }} title={label} aria-label={label}>
+    // No position animation: pins must sit exactly on the route lines (which redraw instantly).
+    <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: x, top: y }} title={label} aria-label={label}>
       {children}
     </div>
   );
