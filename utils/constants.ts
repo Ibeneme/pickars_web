@@ -19,8 +19,12 @@ export const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").r
 
 /**
  * Google Maps JavaScript API key for the public tracking map (/track/<token>).
+ * Read ONLY from the environment — set NEXT_PUBLIC_GOOGLE_MAPS_API_KEY in
+ * .env.local (dev) and in your hosting provider's env settings (prod), then
+ * rebuild (NEXT_PUBLIC_* values are inlined at build time). Without it the
+ * page falls back to the built-in OpenStreetMap tile map.
  * Browser keys are visible to visitors by design — restrict this key in Google
  * Cloud to HTTP referrers https://pickars.com/* and https://www.pickars.com/*
- * and to the Maps JavaScript API. Override with NEXT_PUBLIC_GOOGLE_MAPS_API_KEY.
+ * and to the Maps JavaScript API.
  */
-export const GOOGLE_MAPS_BROWSER_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
+export const GOOGLE_MAPS_BROWSER_KEY = (process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "").trim();

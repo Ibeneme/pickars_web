@@ -13,6 +13,15 @@ import {
   FiDatabase,
   FiTrash2,
   FiFileText,
+  FiLayers,
+  FiCamera,
+  FiKey,
+  FiLink,
+  FiDollarSign,
+  FiTrendingUp,
+  FiSmartphone,
+  FiMessageCircle,
+  FiPackage,
 } from "react-icons/fi"; // Adjust import path if using react-icons/fi directly
 
 const PrivacyPolicy: React.FC = () => {
@@ -23,6 +32,7 @@ const PrivacyPolicy: React.FC = () => {
     { id: "collection", label: "Data We Collect", icon: <FiInfo /> },
     { id: "use", label: "How We Use Data", icon: <FiLock /> },
     { id: "location", label: "Location Services", icon: <FiMapPin /> },
+    { id: "features", label: "Delivery Features", icon: <FiPackage /> },
     { id: "sharing", label: "Data Sharing", icon: <FiUsers /> },
     { id: "cookies", label: "Cookies", icon: <FiEye /> },
     { id: "retention", label: "Retention & Deletion", icon: <FiTrash2 /> },
@@ -60,7 +70,7 @@ const PrivacyPolicy: React.FC = () => {
               Nigeria.
             </p>
             <p className="mt-4 text-sm text-gray-400">
-              Last updated: 17 September 2026
+              Last updated: 7 December 2026
             </p>
           </motion.div>
         </header>
@@ -117,11 +127,15 @@ const PrivacyPolicy: React.FC = () => {
                     services in <strong>Port Harcourt, Nigeria</strong>.
                   </p>
                   <p>
-                    It covers riders (customers who request deliveries), order
-                    recipients, and guest users. It does <em>not</em> cover data
-                    we collect from dispatch riders who provide services on the
-                    platform (those practices are described in a separate notice
-                    for delivery partners).
+                    It covers customers who request deliveries (in the app, on
+                    our website or through the Pickars WhatsApp channel), order
+                    senders and recipients, and people who open a shared
+                    tracking or payment link. It also covers dispatch riders who
+                    use the Pickars Drivers app, for the data described here
+                    (account and vehicle details, location while online or on a
+                    job, parcel photos, device details, bug reports, chat and
+                    calls); any additional terms in a rider&apos;s agreement with
+                    Pickars also apply.
                   </p>
                   <p>
                     Pickars operates only in Port Harcourt for now. Our data
@@ -163,8 +177,10 @@ const PrivacyPolicy: React.FC = () => {
                       <span className="text-red-600 font-bold">•</span>
                       <span>
                         <strong>Delivery details</strong> — pickup and drop-off
-                        addresses, special instructions, item descriptions, and
-                        recipient contact information.
+                        addresses (including every stop of a multi-pickup or
+                        multi-drop-off delivery), special instructions, item
+                        descriptions, and the sender and recipient contact
+                        details you enter for each stop.
                       </span>
                     </li>
                     <li className="flex gap-3">
@@ -180,6 +196,21 @@ const PrivacyPolicy: React.FC = () => {
                       <span>
                         <strong>User content</strong> — ratings, feedback,
                         photos of packages, and messages sent through the app.
+                      </span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="text-red-600 font-bold">•</span>
+                      <span>
+                        <strong>Settings & choices</strong> — your Delivery PIN
+                        preference, saved delivery places, and your agreement to
+                        our Terms and this Privacy Policy when you sign up.
+                      </span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="text-red-600 font-bold">•</span>
+                      <span>
+                        <strong>Bug reports</strong> — the description you write
+                        and any screenshot you choose to attach.
                       </span>
                     </li>
                   </ul>
@@ -209,16 +240,45 @@ const PrivacyPolicy: React.FC = () => {
                     <li className="flex gap-3">
                       <span className="text-red-600 font-bold">•</span>
                       <span>
-                        <strong>Device & usage data</strong> — device type, OS,
-                        IP address, app version, crash logs, and how you
-                        interact with the app.
+                        <strong>Device & usage data</strong> — device
+                        identifier, brand and model, operating system and
+                        version, app version and build, network type, language,
+                        time zone, IP address, crash logs, and how you interact
+                        with the app. We keep your current device and your last
+                        few devices.
                       </span>
                     </li>
                     <li className="flex gap-3">
                       <span className="text-red-600 font-bold">•</span>
                       <span>
-                        <strong>Communications</strong> — in-app chats, call
-                        logs, and customer support conversations.
+                        <strong>Communications</strong> — in-app chat messages and
+                        photos, in-app call details (not call audio — calls are
+                        not recorded), and customer support conversations.
+                      </span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="text-red-600 font-bold">•</span>
+                      <span>
+                        <strong>Parcel photos</strong> — up to five photos of
+                        the parcel taken by the Rider at pickup.
+                      </span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="text-red-600 font-bold">•</span>
+                      <span>
+                        <strong>Payments & Wallet</strong> — payment method,
+                        payment references and status (from our payment
+                        processor; we don&apos;t store full card numbers),
+                        vouchers, and your Pickars Coins balance and history.
+                      </span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="text-red-600 font-bold">•</span>
+                      <span>
+                        <strong>Diagnostics</strong> — when you send a bug
+                        report: your app and device versions, the screen you
+                        were on, recent screens and the paths and status codes
+                        of recent app requests.
                       </span>
                     </li>
                   </ul>
@@ -295,6 +355,27 @@ const PrivacyPolicy: React.FC = () => {
                           Verifying accounts, detecting and preventing fraud,
                           enforcing our Community Guidelines, and supporting
                           emergency situations.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="p-6 md:p-8 font-bold text-[#121212] align-top">
+                          Delivery features
+                        </td>
+                        <td className="p-6 md:p-8">
+                          Routing multi-stop deliveries, showing parcel photos,
+                          checking Delivery PINs, powering shared tracking pages
+                          and payment links, in-app chat and calls, and your
+                          Pickars Wallet.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="p-6 md:p-8 font-bold text-[#121212] align-top">
+                          Account & device security
+                        </td>
+                        <td className="p-6 md:p-8">
+                          Showing your recent devices, limiting repeated sign-in
+                          and verification-code attempts per device, and
+                          spotting suspicious sign-ins.
                         </td>
                       </tr>
                       <tr>
@@ -381,10 +462,125 @@ const PrivacyPolicy: React.FC = () => {
               </div>
             </section>
 
-            {/* 5. Data Sharing */}
+            {/* 5. Delivery Features & Your Data */}
+            <section id="features" className="scroll-mt-36">
+              <h2 className="text-3xl md:text-4xl font-black mb-8 tracking-tight">
+                5. Delivery Features & Your Data
+              </h2>
+              <div className="grid md:grid-cols-2 gap-5 text-gray-600 text-sm md:text-base leading-relaxed">
+                <div className="p-6 bg-white border border-gray-100 rounded-[28px]">
+                  <h4 className="font-black text-[#121212] mb-3 flex items-center gap-2">
+                    <FiLayers className="text-red-600 shrink-0" /> Multi-pickup & multi-drop-off
+                  </h4>
+                  <p>
+                    For each stop we store the address and map position, and
+                    the contact name, phone number, items and notes you enter
+                    (for example, the sender at each pickup or the receiver at
+                    each drop-off). The Rider sees what they need to complete
+                    each stop. Only enter contacts you have permission to
+                    share.
+                  </p>
+                </div>
+                <div className="p-6 bg-white border border-gray-100 rounded-[28px]">
+                  <h4 className="font-black text-[#121212] mb-3 flex items-center gap-2">
+                    <FiCamera className="text-red-600 shrink-0" /> Parcel pickup photos
+                  </h4>
+                  <p>
+                    Riders take up to five photos of the parcel at pickup. The
+                    photos are stored with the delivery, shown to the sender in
+                    the app and on the delivery&apos;s tracking page, and used to
+                    resolve claims and disputes.
+                  </p>
+                </div>
+                <div className="p-6 bg-white border border-gray-100 rounded-[28px]">
+                  <h4 className="font-black text-[#121212] mb-3 flex items-center gap-2">
+                    <FiKey className="text-red-600 shrink-0" /> Delivery Confirmation PIN
+                  </h4>
+                  <p>
+                    If you turn on the optional Delivery PIN, we generate a
+                    4-digit PIN and store it separately from the delivery
+                    record. Only the sender&apos;s account can view it — it is
+                    never sent to the Rider, shown on tracking pages or included
+                    in notifications. We record PIN attempts to stop guessing.
+                  </p>
+                </div>
+                <div className="p-6 bg-white border border-gray-100 rounded-[28px]">
+                  <h4 className="font-black text-[#121212] mb-3 flex items-center gap-2">
+                    <FiLink className="text-red-600 shrink-0" /> Live tracking links & web payments
+                  </h4>
+                  <p>
+                    A shared tracking link shows only the delivery status,
+                    general pickup and drop-off areas (no house numbers), the
+                    Rider&apos;s first name and vehicle plate, the Rider&apos;s live
+                    position while on the job, the ETA and parcel photos — never
+                    phone numbers, emails, payment details or the Delivery PIN.
+                    The Rider&apos;s position stops being shown once the delivery
+                    ends, and the link expires a few days later. Payments made
+                    from the link are processed by our payment processor; we
+                    keep the payment reference and status and email the receipt
+                    to the account that booked the delivery.
+                  </p>
+                </div>
+                <div className="p-6 bg-white border border-gray-100 rounded-[28px]">
+                  <h4 className="font-black text-[#121212] mb-3 flex items-center gap-2">
+                    <FiDollarSign className="text-red-600 shrink-0" /> Pickars Wallet & Coins
+                  </h4>
+                  <p>
+                    We keep your Coins balance and a history of each credit and
+                    debit (rewards, bonuses, refunds and payments for
+                    deliveries), and vouchers you redeem, to show you your
+                    balance and prevent abuse.
+                  </p>
+                </div>
+                <div className="p-6 bg-white border border-gray-100 rounded-[28px]">
+                  <h4 className="font-black text-[#121212] mb-3 flex items-center gap-2">
+                    <FiTrendingUp className="text-red-600 shrink-0" /> Surge pricing
+                  </h4>
+                  <p>
+                    Surge pricing is switched on for everyone at busy times
+                    based on overall demand and Rider availability. It is not
+                    personalised: we do not use your profile, device or history
+                    to set your price.
+                  </p>
+                </div>
+                <div className="p-6 bg-white border border-gray-100 rounded-[28px]">
+                  <h4 className="font-black text-[#121212] mb-3 flex items-center gap-2">
+                    <FiSmartphone className="text-red-600 shrink-0" /> Device details & bug reports
+                  </h4>
+                  <p>
+                    When you sign in we record device details (device
+                    identifier, brand and model, operating system and version,
+                    app version and build, network type, language and time
+                    zone) to show your recent devices, limit repeated sign-in or
+                    code requests from one device, detect fraud and fix
+                    problems. If you send a bug report (for example, by shaking
+                    your phone) it includes diagnostics — your app and device
+                    versions, the screen you were on, recent screens visited and the paths and status codes of
+                    recent app requests (never message contents, passwords,
+                    codes or payment data) — and any screenshot you choose to
+                    attach.
+                  </p>
+                </div>
+                <div className="p-6 bg-white border border-gray-100 rounded-[28px]">
+                  <h4 className="font-black text-[#121212] mb-3 flex items-center gap-2">
+                    <FiMessageCircle className="text-red-600 shrink-0" /> In-app chat & calling
+                  </h4>
+                  <p>
+                    Chat messages and photos between you and the Rider are
+                    stored with the delivery for support and safety. In-app
+                    audio calls connect you directly without sharing phone
+                    numbers; we do not record call audio, but we keep call
+                    details such as who called, when, how long and how the call
+                    ended.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* 6. Data Sharing */}
             <section id="sharing" className="scroll-mt-36">
               <h2 className="text-3xl md:text-4xl font-black mb-8 tracking-tight">
-                5. How We Share Data
+                6. How We Share Data
               </h2>
               <div className="space-y-5 text-gray-600 text-base md:text-lg leading-relaxed">
                 <p>
@@ -398,8 +594,10 @@ const PrivacyPolicy: React.FC = () => {
                       With dispatch riders
                     </h4>
                     <p className="text-sm">
-                      First name, pickup & drop-off locations, special
-                      instructions, and contact number (masked where possible).
+                      First name, pickup & drop-off locations, the contact
+                      details entered for each stop, items and special
+                      instructions — never your Delivery PIN or payment
+                      details.
                     </p>
                   </div>
                   <div className="p-6 bg-white border border-gray-100 rounded-[28px]">
@@ -407,9 +605,11 @@ const PrivacyPolicy: React.FC = () => {
                       With service providers
                     </h4>
                     <p className="text-sm">
-                      Payment processors, cloud hosting, customer support tools,
-                      and identity verification partners (all under strict
-                      contracts).
+                      Payment processors (e.g. Paystack), mapping and address
+                      services (Google Maps), messaging, SMS and email
+                      providers (including WhatsApp, if you book through it),
+                      cloud hosting and storage, and customer support tools —
+                      all under contract and only for these purposes.
                     </p>
                   </div>
                   <div className="p-6 bg-white border border-gray-100 rounded-[28px]">
@@ -426,20 +626,21 @@ const PrivacyPolicy: React.FC = () => {
                       With your consent
                     </h4>
                     <p className="text-sm">
-                      When you choose to share your live location or ETA with a
-                      friend or family member.
+                      When you share a live tracking link: anyone with the link
+                      can see the limited delivery details described in section
+                      5 and pay for an unpaid delivery.
                     </p>
                   </div>
                 </div>
               </div>
             </section>
 
-            {/* 6. Cookies */}
+            {/* 7. Cookies */}
             <section id="cookies" className="scroll-mt-36">
               <div className="p-8 md:p-12 bg-[#121212] rounded-[40px] text-white">
                 <h2 className="text-2xl md:text-3xl font-black mb-6 flex items-center gap-3">
                   <FiEye className="text-red-500" />
-                  6. Cookies & Similar Technologies
+                  7. Cookies & Similar Technologies
                 </h2>
                 <div className="space-y-5 text-gray-300 text-base md:text-lg leading-relaxed">
                   <p>
@@ -461,10 +662,10 @@ const PrivacyPolicy: React.FC = () => {
               </div>
             </section>
 
-            {/* 7. Retention & Deletion */}
+            {/* 8. Retention & Deletion */}
             <section id="retention" className="scroll-mt-36">
               <h2 className="text-3xl md:text-4xl font-black mb-8 tracking-tight">
-                7. Data Retention & Deletion
+                8. Data Retention & Deletion
               </h2>
               <div className="space-y-5 text-gray-600 text-base md:text-lg leading-relaxed">
                 <p>
@@ -495,6 +696,31 @@ const PrivacyPolicy: React.FC = () => {
                       legally required.
                     </span>
                   </li>
+                  <li className="flex gap-3">
+                    <span className="text-red-600 font-bold">•</span>
+                    <span>
+                      <strong>Tracking links</strong> — stop working a few days
+                      after the delivery ends; the Rider&apos;s position is no
+                      longer shown once it ends.
+                    </span>
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="text-red-600 font-bold">•</span>
+                    <span>
+                      <strong>Device records</strong> — your current device and
+                      your last five devices; sign-in attempt counters are
+                      deleted automatically when their time window ends.
+                    </span>
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="text-red-600 font-bold">•</span>
+                    <span>
+                      <strong>Parcel photos, chats, bug reports & Wallet
+                      history</strong> — kept with the delivery, support ticket
+                      or account they belong to, under the same periods as
+                      above.
+                    </span>
+                  </li>
                 </ul>
                 <p>
                   You may request deletion of your account at any time through
@@ -506,10 +732,10 @@ const PrivacyPolicy: React.FC = () => {
               </div>
             </section>
 
-            {/* 8. Your Choices */}
+            {/* 9. Your Choices */}
             <section id="choices" className="scroll-mt-36">
               <h2 className="text-3xl md:text-4xl font-black mb-8 tracking-tight">
-                8. Your Choices & Rights
+                9. Your Choices & Rights
               </h2>
               <div className="space-y-5 text-gray-600 text-base md:text-lg leading-relaxed">
                 <p>
@@ -558,10 +784,10 @@ const PrivacyPolicy: React.FC = () => {
               </div>
             </section>
 
-            {/* 9. Legal Basis */}
+            {/* 10. Legal Basis */}
             <section id="legal" className="scroll-mt-36">
               <h2 className="text-3xl md:text-4xl font-black mb-8 tracking-tight">
-                9. Legal Bases for Processing
+                10. Legal Bases for Processing
               </h2>
               <div className="space-y-5 text-gray-600 text-base md:text-lg leading-relaxed">
                 <p>
@@ -578,8 +804,10 @@ const PrivacyPolicy: React.FC = () => {
                   </li>
                   <li>
                     <strong className="text-[#121212]">Consent</strong> — for
-                    certain optional features such as marketing messages or
-                    precise location sharing.
+                    certain optional features such as marketing messages,
+                    precise location sharing, attaching screenshots to bug
+                    reports, and sharing a live tracking link. You confirm you
+                    have read this Privacy Policy when you sign up.
                   </li>
                   <li>
                     <strong className="text-[#121212]">
@@ -597,12 +825,12 @@ const PrivacyPolicy: React.FC = () => {
               </div>
             </section>
 
-            {/* 10. Contact */}
+            {/* 11. Contact */}
             <section id="contact" className="scroll-mt-36">
               <div className="p-8 md:p-12 bg-white border border-gray-100 rounded-[40px]">
                 <h2 className="text-2xl md:text-3xl font-black mb-6 flex items-center gap-3">
                   <FiMail className="text-red-600" />
-                  10. Contact Us
+                  11. Contact Us
                 </h2>
                 <div className="space-y-5 text-gray-600 text-base md:text-lg leading-relaxed">
                   <p>

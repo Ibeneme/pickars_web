@@ -39,9 +39,24 @@ type Tracking = {
   timestamps: { requestedAt: string | null; startedAt: string | null; deliveredAt: string | null; cancelledAt: string | null };
   refreshAfterSeconds: number | null;
 };
-type State = { kind: "loading" } | { kind: "ok"; t: Tracking; at: number } | { kind: "invalid" } | { kind: "expired" } | { kind: "error" };
+type State = { kind: "loading" } | { kind: "ok"; t: Tracking; at: number } | { kind: "invalid" } | { kind: "expired" } | { kind: "error" } | { kind: "unavailable" };
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{24,64}$/;
+/**
+ * Chat apps sometimes damage auto-linked URLs: "%20", a trailing "." / ")" /
+ * "," from the sentence, or (old links) a cut-off trailing "-". Clean what we
+ * can here; the server also tolerates these and returns the canonical token.
+ */
+const cleanToken = (raw: string) => {
+  let t = String(raw || "").trim();
+  try {
+    t = decodeURIComponent(t);
+  } catch {
+    /* keep as is */
+  }
+  t = t.trim().replace(/[^A-Za-z0-9_-]+$/, "");
+  return TOKEN_RE.test(t) ? t : (t.match(/^[A-Za-z0-9_-]{24,64}/)?.[0] ?? t);
+};
 const REF_RE = /^PL-[A-Za-z0-9-]{6,60}$/;
 const naira = (n: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(n || 0);
 type PayState = { kind: "idle" } | { kind: "starting" } | { kind: "verifying" } | { kind: "paid" } | { kind: "pending" } | { kind: "failed"; message: string };
@@ -71,7 +86,7 @@ const HEADLINE: Record<Phase, { title: string; sub: string }> = {
 
 export default function TrackClient() {
   const params = useParams<{ token: string }>();
-  const token = String(params?.token || "");
+  const [token, setToken] = useState(() => cleanToken(String(params?.token || "")));
   const [state, setState] = useState<State>({ kind: "loading" });
   const [viewer, setViewer] = useState<string | null>(null);
   const [pay, setPay] = useState<PayState>({ kind: "idle" });
@@ -84,10 +99,22 @@ export default function TrackClient() {
     }
     try {
       const res = await fetch(`${API_ORIGIN}/api/v1/track/${encodeURIComponent(token)}`, { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
-      if (res.status === 404) return setState({ kind: "invalid" }), null;
-      if (res.status === 410) return setState({ kind: "expired" }), null;
       const body = await res.json().catch(() => null);
+      if (res.status === 404) {
+        // Only the tracking service's own "NOT_FOUND" means the token is unknown. A 404
+        // without it means the API at API_ORIGIN has no /api/v1/track route (old deploy
+        // or NEXT_PUBLIC_API_URL pointing at the wrong server) — not a bad link.
+        if (body?.code === "NOT_FOUND") return setState({ kind: "invalid" }), null;
+        console.error(`[track] ${API_ORIGIN} has no /api/v1/track route — deploy the latest pickars-server or fix NEXT_PUBLIC_API_URL.`);
+        return setState((s) => (s.kind === "ok" ? s : { kind: "unavailable" })), null;
+      }
+      if (res.status === 410) return setState({ kind: "expired" }), null;
       if (!res.ok || !body?.tracking) throw new Error("bad response");
+      // Damaged link opened → put the canonical token in the address bar and use it.
+      if (typeof body.token === "string" && TOKEN_RE.test(body.token) && body.token !== token) {
+        window.history.replaceState(null, "", `/track/${body.token}${window.location.search}`);
+        setToken(body.token);
+      }
       setState({ kind: "ok", t: body.tracking, at: Date.now() });
       return body.tracking as Tracking;
     } catch {
@@ -181,6 +208,13 @@ export default function TrackClient() {
       <main className="mx-auto max-w-lg px-4 pt-4">
         {state.kind === "loading" && <Skeleton />}
         {state.kind === "invalid" && <Notice icon={<X className="h-7 w-7 text-white" />} title="Link not found" text="This tracking link isn't valid. Ask the sender to share it again." />}
+        {state.kind === "unavailable" && (
+          <Notice icon={<RefreshCw className="h-7 w-7 text-white" />} title="Tracking is temporarily unavailable" text="We couldn't reach live tracking right now. Your link is fine — please try again in a few minutes.">
+            <button onClick={() => (setState({ kind: "loading" }), load())} className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#121212] px-5 py-2.5 text-sm font-semibold text-white hover:bg-black">
+              <RefreshCw className="h-4 w-4" /> Try again
+            </button>
+          </Notice>
+        )}
         {state.kind === "expired" && <Notice icon={<Clock3 className="h-7 w-7 text-white" />} title="Link expired" text="Tracking links stop working a few days after the delivery ends." />}
         {state.kind === "error" && (
           <Notice icon={<RefreshCw className="h-7 w-7 text-white" />} title="Can't load tracking" text="Check your connection and try again.">

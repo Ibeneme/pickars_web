@@ -14,6 +14,13 @@ import {
   FiShield,
   FiPackage,
   FiLock,
+  FiLayers,
+  FiCamera,
+  FiKey,
+  FiLink,
+  FiMessageCircle,
+  FiDollarSign,
+  FiSmartphone,
 } from "react-icons/fi";
 import DownloadButtons from "@/components/atoms/buttons/DownloadButtons";
 
@@ -24,8 +31,10 @@ const TermsAndConditions: React.FC = () => {
     { id: "intro", label: "Agreement", icon: <FiFileText /> },
     { id: "services", label: "The Services", icon: <FiTruck /> },
     { id: "account", label: "User Accounts", icon: <FiUserCheck /> },
+    { id: "features", label: "Delivery Features", icon: <FiLayers /> },
     { id: "conduct", label: "User Conduct", icon: <FiLock /> },
     { id: "payments", label: "Payments & Fees", icon: <FiCreditCard /> },
+    { id: "wallet", label: "Wallet & Coins", icon: <FiDollarSign /> },
     { id: "damage", label: "Damage & Insurance", icon: <FiPackage /> },
     { id: "liability", label: "Liability", icon: <FiAlertTriangle /> },
     { id: "disputes", label: "Disputes", icon: <FiBriefcase /> },
@@ -59,7 +68,7 @@ const TermsAndConditions: React.FC = () => {
               bound by these Terms.
             </p>
             <p className="mt-4 text-sm text-gray-400">
-              Last updated: 17 September 2026 • Applicable only in Port
+              Last updated: 7 December 2026 • Applicable only in Port
               Harcourt, Nigeria
             </p>
           </motion.div>
@@ -93,7 +102,7 @@ const TermsAndConditions: React.FC = () => {
                 Last Updated
               </h4>
               <p className="text-gray-400 text-sm relative z-10">
-                17 September 2026
+                7 December 2026
               </p>
             </div>
           </aside>
@@ -162,6 +171,13 @@ const TermsAndConditions: React.FC = () => {
                   Services.
                 </p>
                 <p>
+                  The Services are available through the Pickars customer app,
+                  the Pickars Drivers app (for Riders), our website (including
+                  shared live tracking pages and payment pages) and, where
+                  enabled, booking through the Pickars WhatsApp channel. These
+                  Terms apply to all of them.
+                </p>
+                <p>
                   You may not reverse-engineer, scrape, copy, modify, sell or
                   otherwise exploit the Services except as expressly permitted
                   by Pickars.
@@ -201,6 +217,22 @@ const TermsAndConditions: React.FC = () => {
                     </li>
                   </ul>
                   <p>
+                    When you create an account in the Pickars app or the Pickars
+                    Drivers app you must tick the box confirming that you have
+                    read and agree to these Terms and our{" "}
+                    <Link href="/app/privacy-policy" className="text-red-600 font-medium underline">
+                      Privacy Policy
+                    </Link>
+                    . You cannot register without doing so.
+                  </p>
+                  <p>
+                    To protect your account we record the devices you sign in
+                    from and may limit repeated sign-in or verification-code
+                    attempts from the same device. Keep your phone and
+                    verification codes private — you are responsible for
+                    activity carried out from your signed-in devices.
+                  </p>
+                  <p>
                     Pickars may suspend or terminate your account at any time if
                     you breach these Terms or if we reasonably believe your
                     account is being used for fraudulent or unlawful purposes.
@@ -209,10 +241,133 @@ const TermsAndConditions: React.FC = () => {
               </div>
             </section>
 
-            {/* 4. User Conduct */}
+            {/* 4. Delivery Features */}
+            <section id="features" className="scroll-mt-36">
+              <h2 className="text-3xl md:text-4xl font-black mb-8 tracking-tight">
+                4. Delivery Features
+              </h2>
+              <div className="space-y-6">
+                <div className="p-8 bg-white border border-gray-100 rounded-[32px]">
+                  <h3 className="font-black text-xl mb-4 text-[#121212] flex items-center gap-3">
+                    <FiLayers className="text-red-600 shrink-0" /> Multi-pickup & multi-drop-off deliveries
+                  </h3>
+                  <div className="space-y-3 text-gray-600 leading-relaxed">
+                    <p>
+                      One booking can collect from one pickup and deliver to
+                      several drop-offs, or collect from several pickups and
+                      deliver to one drop-off (up to 10 stops on the multi-stop
+                      side). The Rider visits the stops in the order shown in
+                      the app.
+                    </p>
+                    <p>
+                      The fare is the sum of each leg of the route, with a
+                      minimum fare per leg, and is shown before you confirm.
+                      You are responsible for the accuracy of every address,
+                      contact name and phone number you enter for each stop,
+                      and for having permission to share those contacts with
+                      Pickars and the Rider.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-8 bg-white border border-gray-100 rounded-[32px]">
+                  <h3 className="font-black text-xl mb-4 text-[#121212] flex items-center gap-3">
+                    <FiCamera className="text-red-600 shrink-0" /> Parcel pickup photos
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    At pickup the Rider may be required to take up to five
+                    photos of the parcel before starting the trip. The photos
+                    record the parcel&apos;s condition at collection, are shown
+                    to you in the app and on the delivery&apos;s tracking page,
+                    and may be used by Pickars to resolve claims and disputes.
+                  </p>
+                </div>
+
+                <div className="p-8 bg-white border border-gray-100 rounded-[32px]">
+                  <h3 className="font-black text-xl mb-4 text-[#121212] flex items-center gap-3">
+                    <FiKey className="text-red-600 shrink-0" /> Delivery Confirmation PIN (optional)
+                  </h3>
+                  <div className="space-y-3 text-gray-600 leading-relaxed">
+                    <p>
+                      You can choose to protect a delivery with a 4-digit
+                      Delivery PIN. Only you (the sender) can see it in the
+                      app; share it with the receiver, who gives it to the
+                      Rider only after receiving the parcel. The Rider must
+                      enter the correct PIN to complete the delivery, and
+                      repeated wrong entries temporarily lock PIN entry.
+                    </p>
+                    <p>
+                      Keep the PIN secret — anyone who has it can confirm the
+                      delivery. In exceptional cases (for example, the
+                      receiver cannot be reached) Pickars may allow a delivery
+                      to be completed without the PIN; such deliveries are
+                      recorded as completed without the PIN.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-8 bg-white border border-gray-100 rounded-[32px]">
+                  <h3 className="font-black text-xl mb-4 text-[#121212] flex items-center gap-3">
+                    <FiLink className="text-red-600 shrink-0" /> Shareable live tracking links & web payments
+                  </h3>
+                  <div className="space-y-3 text-gray-600 leading-relaxed">
+                    <p>
+                      You can share a private link that lets anyone who has it
+                      follow the delivery on pickars.com without the app: its
+                      status, the general pickup and drop-off areas, the
+                      Rider&apos;s first name, vehicle plate and live position
+                      while on the job, the estimated arrival time and the
+                      parcel photos. The page never shows phone numbers, email
+                      addresses, payment details or the Delivery PIN. Share
+                      links only with people you trust; a link stops working a
+                      few days after the delivery ends.
+                    </p>
+                    <p>
+                      If a delivery is unpaid, anyone with the link (for
+                      example, the receiver) can pay for it on the tracking
+                      page or a Pickars payment link through our payment
+                      processor. The amount is always the fare recorded for
+                      the delivery, and the receipt is sent to the account that
+                      booked it.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-8 bg-white border border-gray-100 rounded-[32px]">
+                  <h3 className="font-black text-xl mb-4 text-[#121212] flex items-center gap-3">
+                    <FiMessageCircle className="text-red-600 shrink-0" /> In-app chat & calling
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    During a delivery you and the Rider can message each other
+                    (text and photos) and, where enabled, make in-app audio
+                    calls without exchanging phone numbers. Use them only for
+                    the delivery: harassment, abuse, spam or unlawful content
+                    may lead to suspension. Chat messages are stored so we can
+                    support you and keep everyone safe.
+                  </p>
+                </div>
+
+                <div className="p-8 bg-white border border-gray-100 rounded-[32px]">
+                  <h3 className="font-black text-xl mb-4 text-[#121212] flex items-center gap-3">
+                    <FiSmartphone className="text-red-600 shrink-0" /> Bug reports
+                  </h3>
+                  <p className="text-gray-600 leading-relaxed">
+                    You can report a problem from inside the apps (for
+                    example, by shaking your phone). A report may include a
+                    screenshot you choose to attach and technical diagnostics
+                    about your device and the app, as described in our
+                    Privacy Policy. Please don&apos;t include other people&apos;s
+                    personal information in screenshots.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* 5. User Conduct */}
+
             <section id="conduct" className="scroll-mt-36">
               <h2 className="text-3xl md:text-4xl font-black mb-8 tracking-tight">
-                4. User Conduct & Prohibited Items
+                5. User Conduct & Prohibited Items
               </h2>
               <div className="space-y-6">
                 <div className="p-8 bg-white border border-gray-100 rounded-[32px]">
@@ -258,12 +413,12 @@ const TermsAndConditions: React.FC = () => {
               </div>
             </section>
 
-            {/* 5. Payments */}
+            {/* 6. Payments */}
             <section id="payments" className="scroll-mt-36">
               <div className="p-8 md:p-12 bg-white border border-gray-100 rounded-[40px]">
                 <h2 className="text-2xl md:text-3xl font-black mb-6 flex items-center gap-4">
                   <FiCreditCard className="text-red-600" />
-                  5. Payments, Fees & Cancellations
+                  6. Payments, Fees & Cancellations
                 </h2>
                 <div className="space-y-5 text-gray-600 text-base md:text-lg leading-relaxed">
                   <p>
@@ -276,10 +431,31 @@ const TermsAndConditions: React.FC = () => {
                   <ul className="space-y-3">
                     <li className="flex gap-3">
                       <span className="text-red-600 font-bold">•</span>
-                      Charges are calculated based on distance, time, demand
-                      (including surge pricing) and any applicable fees or
-                      taxes.
+                      Charges are calculated based on distance, the delivery
+                      option you choose, demand and any applicable fees or
+                      taxes. Multi-stop deliveries are priced per leg of the
+                      route.
                     </li>
+                    <li className="flex gap-3">
+                      <span className="text-red-600 font-bold">•</span>
+                      <span>
+                        <strong>Surge pricing:</strong> at times of high demand
+                        or low Rider availability Pickars may apply a surge
+                        multiplier to fares. When surge pricing is active the
+                        app shows a surge notice and the higher price before
+                        you confirm; deliveries already booked keep their
+                        price.
+                      </span>
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="text-red-600 font-bold">•</span>
+                      You can pay by card or bank transfer through our payment
+                      processor, with vouchers and your Pickars Wallet
+                      balance, in cash where offered, or through a payment
+                      link or the live tracking page. Pickars does not store
+                      your full card details.
+                    </li>
+
                     <li className="flex gap-3">
                       <span className="text-red-600 font-bold">•</span>
                       All Charges are due immediately and are generally
@@ -307,12 +483,49 @@ const TermsAndConditions: React.FC = () => {
               </div>
             </section>
 
-            {/* 6. Damage & Insurance */}
+            {/* 7. Wallet & Coins */}
+            <section id="wallet" className="scroll-mt-36">
+              <div className="p-8 md:p-12 bg-white border border-gray-100 rounded-[40px]">
+                <h2 className="text-2xl md:text-3xl font-black mb-6 flex items-center gap-4">
+                  <FiDollarSign className="text-red-600" />
+                  7. Pickars Wallet & Coins
+                </h2>
+                <div className="space-y-5 text-gray-600 text-base md:text-lg leading-relaxed">
+                  <p>
+                    Your Pickars Wallet holds Pickars Coins, valued in Naira
+                    (1 Coin = ₦1). You may receive Coins, for example as a
+                    reward for completed deliveries, as bonuses or as refunds.
+                  </p>
+                  <ul className="space-y-3">
+                    <li className="flex gap-3">
+                      <span className="text-red-600 font-bold">•</span>
+                      Coins can only be used to pay for Pickars deliveries, in
+                      full or in part, at checkout.
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="text-red-600 font-bold">•</span>
+                      Coins are not cash: they cannot be withdrawn, transferred
+                      to another user or exchanged for money, and they have no
+                      value outside Pickars.
+                    </li>
+                    <li className="flex gap-3">
+                      <span className="text-red-600 font-bold">•</span>
+                      Pickars may change how Coins are earned, and may reverse
+                      Coins credited in error or obtained through fraud or
+                      abuse.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </section>
+
+            {/* 8. Damage & Insurance */}
+
             <section id="damage" className="scroll-mt-36">
               <div className="p-8 md:p-12 bg-white border border-gray-100 rounded-[40px]">
                 <h2 className="text-2xl md:text-3xl font-black mb-6 flex items-center gap-4">
                   <FiPackage className="text-red-600" />
-                  6. Package Damage, Loss & Insurance
+                  8. Package Damage, Loss & Insurance
                 </h2>
                 <div className="space-y-5 text-gray-600 text-base md:text-lg leading-relaxed">
                   <p>
@@ -344,11 +557,11 @@ const TermsAndConditions: React.FC = () => {
               </div>
             </section>
 
-            {/* 7. Liability */}
+            {/* 9. Liability */}
             <section id="liability" className="scroll-mt-36">
               <div className="p-8 md:p-12 bg-red-600 rounded-[40px] text-white">
                 <h2 className="text-2xl md:text-3xl font-black mb-6">
-                  7. Disclaimers & Limitation of Liability
+                  9. Disclaimers & Limitation of Liability
                 </h2>
                 <div className="space-y-5 text-red-50 text-base md:text-lg leading-relaxed">
                   <p>
@@ -387,12 +600,12 @@ const TermsAndConditions: React.FC = () => {
               </div>
             </section>
 
-            {/* 8. Dispute Resolution */}
+            {/* 10. Dispute Resolution */}
             <section id="disputes" className="scroll-mt-36">
               <div className="p-8 md:p-12 bg-white border border-gray-100 rounded-[40px]">
                 <h2 className="text-2xl md:text-3xl font-black mb-6 flex items-center gap-4">
                   <FiBriefcase className="text-red-600" />
-                  8. Governing Law & Dispute Resolution
+                  10. Governing Law & Dispute Resolution
                 </h2>
                 <div className="space-y-5 text-gray-600 text-base md:text-lg leading-relaxed">
                   <p>
@@ -424,11 +637,11 @@ const TermsAndConditions: React.FC = () => {
               </div>
             </section>
 
-            {/* 9. Final Provisions */}
+            {/* 11. Final Provisions */}
             <section id="final" className="scroll-mt-36">
               <div className="p-8 md:p-12 bg-white border border-gray-100 rounded-[40px]">
                 <h2 className="text-2xl md:text-3xl font-black mb-8">
-                  9. Final Provisions
+                  11. Final Provisions
                 </h2>
                 <div className="grid md:grid-cols-2 gap-8 text-gray-600 text-sm md:text-base leading-relaxed">
                   <div>
