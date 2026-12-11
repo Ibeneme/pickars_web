@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+import SiteStatsCard from "@/components/admin/dashboard/SiteStatsCard";
 import { motion } from "framer-motion";
 import {
   FiUsers,
@@ -265,6 +266,7 @@ export default function Dashboard() {
           Disburse Earnings
         </button>
       </div>
+      <SiteStatsCard />
     </>
   );
 }

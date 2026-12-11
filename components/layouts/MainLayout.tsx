@@ -5,6 +5,11 @@ import Navbar from "@/components/main/Navbar";
 import Footer from "@/components/main/Footer";
 import ScrollProgressWrapper from "@/components/atoms/scrolls/ScrollProgressWrapper";
 import { PRIVATE_PATHS } from "@/utils/seo/routes";
+import CookieConsent from "@/components/consent/CookieConsent";
+import Analytics from "@/components/consent/Analytics";
+
+/** Staff areas: no cookie banner, no visit counting. */
+const isStaffRoute = (pathname: string | null) => !!pathname && (pathname.startsWith("/admin") || pathname.startsWith("/investors"));
 
 /** Private areas (admin, investors) render their own shell. */
 const isPrivateRoute = (pathname: string | null) =>
@@ -17,8 +22,20 @@ export default function MainLayout({
 }) {
   const pathname = usePathname();
 
+  const consent = isStaffRoute(pathname) ? null : (
+    <>
+      <CookieConsent />
+      <Analytics />
+    </>
+  );
+
   if (isPrivateRoute(pathname)) {
-    return <>{children}</>;
+    return (
+      <>
+        {children}
+        {consent}
+      </>
+    );
   }
 
   return (
@@ -34,6 +51,7 @@ export default function MainLayout({
       <Navbar />
       <main id="main-content">{children}</main>
       <Footer />
+      {consent}
     </>
   );
 }

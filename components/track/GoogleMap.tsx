@@ -5,8 +5,9 @@
  * there are several), drop-offs (red, numbered when there are several),
  * the rider (live), the delivery route along the streets (dark) and the
  * rider's live route to where they're heading (red). Lines come from the
- * server (Google Routes, encoded polylines); without them a dashed straight
- * line shows where the rider is heading. Re-fits when points change. Falls back to the lightweight tile map if the Google
+ * server (Google Routes, encoded polylines); without them the page passes a
+ * straight line through the stops, drawn geodesic (along the earth's curve)
+ * so long city-to-city or country-to-country routes still read. Re-fits when points change. Falls back to the lightweight tile map if the Google
  * script can't load (no key, blocked, offline).
  */
 import { useEffect, useRef, useState } from "react";
@@ -147,8 +148,8 @@ export default function GoogleMap(props: Props) {
         return null;
       }
       const l = line ?? {
-        casing: new g.maps.Polyline({ clickable: false, geodesic: false, strokeColor: "#ffffff", strokeWeight: 8 }),
-        stroke: new g.maps.Polyline({ clickable: false, geodesic: false, strokeWeight: 5 }),
+        casing: new g.maps.Polyline({ clickable: false, geodesic: true, strokeColor: "#ffffff", strokeWeight: 8 }),
+        stroke: new g.maps.Polyline({ clickable: false, geodesic: true, strokeWeight: 5 }),
       };
       l.casing.setOptions({ map: m, path, zIndex: z, strokeOpacity: 0.95 * opacity });
       l.stroke.setOptions({ map: m, path, zIndex: z + 1, strokeColor: color, strokeOpacity: opacity });
