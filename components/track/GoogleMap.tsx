@@ -185,7 +185,7 @@ export default function GoogleMap(props: Props) {
     }
 
     // Fit once per set of stops / route (+ when the rider appears or disappears), not on every rider tick.
-    const pts = [...pickups, ...dropoffs, ...(rider ? [rider] : []), ...(route || [])];
+    const pts = [...pickups, ...dropoffs, ...(rider ? [rider] : []), ...(route || []), ...(liveRoute || [])];
     const sig = `${pickupsKey}|${dropoffsKey}|${rider ? 1 : 0}|${route?.length || 0}`;
     if (pts.length && fitted.current !== sig) {
       fitted.current = sig;
