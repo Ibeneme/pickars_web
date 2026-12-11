@@ -36,7 +36,7 @@ type Tracking = {
   rider: { firstName: string | null; plateNumber: string | null } | null;
   riderLocation: LatLng | null;
   eta: { minutes: number; to: "pickup" | "dropoff" } | null;
-  /** Encoded polylines along the streets (null → straight dashed fallback). */
+  /** Encoded polylines along the streets (null → straight line through the stops). */
   route?: { planned: string | null; live: string | null };
   pickupPhotos: { url: string; uploadedAt: string | null }[];
   timestamps: { requestedAt: string | null; startedAt: string | null; deliveredAt: string | null; cancelledAt: string | null };
@@ -202,12 +202,21 @@ export default function TrackClient() {
   const centered = state.kind !== "ok";
 
   return (
-    <div className="min-h-[100dvh] bg-[#F6F6F7] pb-32 text-[#121212] lg:pb-28">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+    <div className="min-h-[100dvh] bg-[#F4F4F6] pb-32 text-[#121212] antialiased lg:pb-28">
+      <header className="sticky top-0 z-20 border-b border-black/[0.06] bg-white/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Image src={navImage} alt="Pickars" className="h-7 w-auto" priority />
-          {state.kind === "ok" && state.t.code && (
-            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 font-mono text-xs font-semibold tracking-wider text-slate-700">{state.t.code}</span>
+          {state.kind === "ok" && (
+            <div className="flex items-center gap-2">
+              {state.t.live && (
+                <span className="hidden items-center gap-1.5 rounded-full bg-[#FF0000]/[0.08] px-2.5 py-1 text-[11px] font-semibold text-[#D40000] sm:flex">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#FF0000]" /> Live
+                </span>
+              )}
+              {state.t.code && (
+                <span className="rounded-full bg-[#F1F1F3] px-3 py-1.5 font-mono text-xs font-semibold tracking-[0.12em] text-slate-700">{state.t.code}</span>
+              )}
+            </div>
           )}
         </div>
       </header>
@@ -265,8 +274,8 @@ const joined = (start: LatLng | null, path: LatLng[], end: LatLng | null): LatLn
   return out;
 };
 
-const CARD = "rounded-2xl border border-slate-200 bg-white";
-const LABEL = "text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400";
+const CARD = "rounded-[22px] border border-black/[0.06] bg-white";
+const LABEL = "text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-400";
 
 function TrackingView({ t, at, onPhoto, pay, onPay }: { t: Tracking; at: number; onPhoto: (u: string) => void; pay: PayState; onPay: () => void }) {
   const head = HEADLINE[t.phase];
@@ -285,18 +294,24 @@ function TrackingView({ t, at, onPhoto, pay, onPay }: { t: Tracking; at: number;
     () => (finished ? null : t.eta?.to === "pickup" ? pickupPts[0] ?? null : dropoffPts[0] ?? null),
     [finished, t.eta?.to, pickupPts, dropoffPts],
   );
+  // Every delivery gets a line: along the streets when the server has one,
+  // otherwise straight through the stops (drawn along the earth's curve, so
+  // city-to-city and country-to-country routes still show).
   const plannedRoute = useMemo(() => {
     const stops = [...pickupPts, ...dropoffPts];
-    return joined(stops[0] ?? null, decodePolyline(t.route?.planned), stops[stops.length - 1] ?? null);
+    return joined(stops[0] ?? null, decodePolyline(t.route?.planned), stops[stops.length - 1] ?? null) ?? (stops.length > 1 ? stops : null);
   }, [t.route?.planned, pickupPts, dropoffPts]);
-  const liveRoute = useMemo(() => (riderPt ? joined(riderPt, decodePolyline(t.route?.live), heading) : null), [t.route?.live, riderPt, heading]);
+  const liveRoute = useMemo(
+    () => (riderPt ? joined(riderPt, decodePolyline(t.route?.live), heading) ?? (heading ? [riderPt, heading] : null) : null),
+    [t.route?.live, riderPt, heading],
+  );
   const hasMap = pickupPts.length > 0 || dropoffPts.length > 0;
 
   return (
-    <div className={hasMap ? "grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-6" : "mx-auto max-w-lg"}>
+    <div className={hasMap ? "grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-6" : "mx-auto max-w-lg"}>
       {hasMap && (
         <section className={`${CARD} overflow-hidden lg:sticky lg:top-20`}>
-          <div className="h-[46vh] min-h-[280px] lg:h-[calc(100dvh-11rem)] lg:min-h-[480px]">
+          <div className="h-[48vh] min-h-[300px] lg:h-[calc(100dvh-12rem)] lg:min-h-[520px]">
             <GoogleMap pickups={pickupPts} dropoffs={dropoffPts} rider={riderPt} heading={heading} route={plannedRoute} liveRoute={liveRoute} />
           </div>
           <MapLegend live={!!riderPt} />
@@ -304,18 +319,18 @@ function TrackingView({ t, at, onPhoto, pay, onPay }: { t: Tracking; at: number;
       )}
 
       <div className="space-y-4">
-        <section className={`${CARD} p-5`}>
-          <div className="flex items-start gap-3">
+        <section className={`${CARD} p-6`}>
+          <div className="flex items-start gap-4">
             <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
                 t.phase === "delivered" ? "bg-emerald-600" : t.phase === "cancelled" ? "bg-slate-400" : "bg-[#121212]"
               }`}
             >
               {t.phase === "delivered" ? <Check className="h-5 w-5 text-white" /> : t.phase === "cancelled" ? <CircleSlash className="h-5 w-5 text-white" /> : <Bike className="h-5 w-5 text-white" />}
             </span>
             <div className="min-w-0 flex-1">
-              <h1 className="text-lg font-bold leading-tight">{head.title}</h1>
-              <p className="mt-1 text-sm leading-snug text-slate-500">
+              <h1 className="text-[22px] font-bold leading-tight tracking-tight">{head.title}</h1>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
                 {t.phase === "delivered" && t.timestamps.deliveredAt
                   ? `Delivered ${time(t.timestamps.deliveredAt)}`
                   : t.phase === "cancelled" && t.timestamps.cancelledAt
@@ -323,19 +338,13 @@ function TrackingView({ t, at, onPhoto, pay, onPay }: { t: Tracking; at: number;
                     : head.sub}
               </p>
             </div>
-            {t.eta && !finished && (
-              <div className="shrink-0 rounded-xl border border-slate-200 px-3 py-2 text-center">
-                <div className="text-xl font-bold leading-none">~{t.eta.minutes}</div>
-                <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">min</div>
-              </div>
-            )}
           </div>
 
           {t.phase !== "cancelled" && <Steps steps={t.steps} />}
 
           {t.rider && (
-            <div className="mt-5 flex items-center gap-3 border-t border-slate-100 pt-4">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#121212] text-sm font-bold text-white">{(t.rider.firstName || "R").charAt(0).toUpperCase()}</span>
+            <div className="mt-6 flex items-center gap-3 rounded-2xl bg-[#F6F6F8] p-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#121212] text-sm font-bold text-white">{(t.rider.firstName || "R").charAt(0).toUpperCase()}</span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold">{t.rider.firstName || "Your rider"}</div>
                 <div className="text-xs text-slate-500">Pickars rider</div>
