@@ -4,7 +4,6 @@ import { motion } from "framer-motion";
 import {
   FaSearch,
   FaBicycle,
-  FaClock,
   FaBoxOpen,
   FaCheckCircle,
   FaUser,
@@ -16,7 +15,7 @@ import {
   FaCalendarAlt,
 } from "react-icons/fa";
 import {
-  ChevronDown,
+
   ArrowRight,
   MapPin,
   UserRound,
@@ -47,7 +46,6 @@ const TrackingPage = () => {
   const [trackingId, setTrackingId] = useState("");
   const [searched, setSearched] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const [openStep, setOpenStep] = useState<number | null>(null);
   const [demoDelivered, setDemoDelivered] = useState(false); // example map in the hero
 
   // Payment Modal State
@@ -161,21 +159,53 @@ const TrackingPage = () => {
 
   const statusInfo = currentRide ? getStatus(currentRide) : null;
 
+  const cancelled = !!currentRide?.cancelRide?.isCancelled;
+  const ended = !!currentRide?.endRide?.isEnded;
+  const started = !!currentRide?.startRide?.isStarted || ended;
   const steps = [
-    { label: "Order Confirmed", icon: FaCheckCircle, active: true },
-    { label: "Rider Assigned", icon: FaUser, active: currentRide?.acceptRide },
-    { label: "Awaiting Rider", icon: FaClock, active: currentRide?.isAwaiting },
     {
-      label: "Ride Started",
+      label: "Booked",
+      icon: FaCheckCircle,
+      active: !!currentRide,
+      time: currentRide?.createdAt,
+      text: "Your delivery was booked.",
+      bad: false,
+    },
+    {
+      label: "Rider assigned",
+      icon: FaUser,
+      active: !!currentRide?.acceptRide || started,
+      time: undefined,
+      text: "A rider accepted and headed to the pickup.",
+      bad: false,
+    },
+    {
+      label: "On the way",
       icon: FaBicycle,
-      active: currentRide?.startRide?.isStarted,
+      active: started,
+      time: currentRide?.startRide?.timestamp,
+      text: "Your package was picked up and is on its way.",
+      bad: false,
     },
-    {
-      label: "Delivered",
-      icon: FaBoxOpen,
-      active: currentRide?.endRide?.isEnded,
-    },
+    cancelled
+      ? {
+          label: "Cancelled",
+          icon: FaTimes,
+          active: true,
+          time: currentRide?.cancelRide?.timestamp,
+          text: "This delivery was cancelled.",
+          bad: true,
+        }
+      : {
+          label: "Delivered",
+          icon: FaBoxOpen,
+          active: ended,
+          time: currentRide?.endRide?.timestamp,
+          text: "Your package was handed over.",
+          bad: false,
+        },
   ];
+  const when = (t?: string) => (t ? formatDate(t) : null);
 
   const isRidePaid = currentRide?.paid?.isPaid === true;
 
@@ -402,8 +432,13 @@ const TrackingPage = () => {
                         Tracking ID
                       </p>
                       <p className="mt-2 font-mono text-[32px] font-bold tracking-tight sm:text-[40px]">
-                        {currentRide.trackingId}
+                        {currentRide.trackingCode || currentRide.trackingId}
                       </p>
+                      {currentRide.createdAt && (
+                        <p className="mt-1 text-[14px] text-white/50">
+                          Booked {formatDate(currentRide.createdAt)}
+                        </p>
+                      )}
                     </div>
                     <span className="inline-flex items-center gap-2 self-start rounded-full bg-white px-5 py-2.5 text-[15px] font-bold text-black md:self-auto">
                       <span
@@ -422,12 +457,12 @@ const TrackingPage = () => {
                   </div>
 
                   {/* stage track */}
-                  <ol className="grid grid-cols-5 gap-1.5 px-7 pb-8 sm:px-10 sm:pb-10">
+                  <ol className="grid grid-cols-4 gap-1.5 px-7 pb-8 sm:px-10 sm:pb-10">
                     {steps.map((step, i) => (
                       <li key={step.label} className="flex flex-col gap-2.5">
                         <span className="h-1.5 overflow-hidden rounded-full bg-white/15">
                           <motion.span
-                            className="block h-full rounded-full bg-[#ff0000]"
+                            className={`block h-full rounded-full ${step.bad ? "bg-white/60" : "bg-[#ff0000]"}`}
                             initial={{ width: 0 }}
                             animate={{ width: step.active ? "100%" : 0 }}
                             transition={{
@@ -500,23 +535,53 @@ const TrackingPage = () => {
                   </div>
                 </div>
 
-                {/* Ride Details */}
+                {/* rider + delivery */}
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="rounded-[28px] bg-white p-6 sm:p-8">
                     <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/40">
-                      <FaUser /> Customer
+                      <FaBicycle /> Rider
                     </p>
-                    <p className="mt-4 text-[24px] font-bold capitalize">
-                      {currentRide.customer?.firstName}{" "}
-                      {currentRide.customer?.lastName}
-                    </p>
-                    <p className="mt-1 text-[15px] text-black/55">
-                      {currentRide.customer?.phoneNumber}
-                    </p>
+                    {currentRide.rider ? (
+                      <div className="mt-4 flex items-center gap-4">
+                        {currentRide.rider.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={currentRide.rider.imageUrl}
+                            alt=""
+                            className="h-14 w-14 rounded-full object-cover"
+                          />
+                        ) : (
+                          <span className="grid h-14 w-14 place-items-center rounded-full bg-black text-[20px] font-bold text-white">
+                            {String(currentRide.rider.firstName || "R").charAt(
+                              0,
+                            )}
+                          </span>
+                        )}
+                        <div>
+                          <p className="text-[22px] font-bold capitalize">
+                            {currentRide.rider.firstName || "Your rider"}
+                          </p>
+                          <p className="text-[14px] text-black/55">
+                            {[
+                              currentRide.typeOfVehicle?.name,
+                              currentRide.rider.plateNumber,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ") || "Pickars rider"}
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="mt-4 text-[16px] text-black/55">
+                        {cancelled
+                          ? "No rider was assigned."
+                          : "Waiting for a rider to accept."}
+                      </p>
+                    )}
                   </div>
                   <div className="rounded-[28px] bg-white p-6 sm:p-8">
                     <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/40">
-                      <FaBoxOpen /> Delivery details
+                      <FaBoxOpen /> Delivery
                     </p>
                     {currentRide.deliveryDropoff?.map(
                       (drop: any, i: number) => (
@@ -527,20 +592,10 @@ const TrackingPage = () => {
                           <p className="text-[16px] font-semibold">
                             {drop.deliveryAddress}
                           </p>
-                          <p className="mt-1 text-[14px] text-black/55">
-                            {drop.receiverName} · {drop.receiverPhoneNumber}
-                          </p>
-                          {drop.items?.length > 0 && (
-                            <div className="mt-3 flex flex-wrap gap-1.5">
-                              {drop.items.map((item: any, idx: number) => (
-                                <span
-                                  key={idx}
-                                  className="rounded-full bg-black/[.05] px-3 py-1 text-[12px] font-medium"
-                                >
-                                  {item.itemName}
-                                </span>
-                              ))}
-                            </div>
+                          {drop.receiverName && (
+                            <p className="mt-1 text-[14px] text-black/55">
+                              For {drop.receiverName}
+                            </p>
                           )}
                         </div>
                       ),
@@ -549,59 +604,58 @@ const TrackingPage = () => {
                 </div>
 
                 {/* Delivery Progress */}
-                <div className="rounded-[28px] bg-white p-3 sm:p-4">
-                  <p className="px-4 pb-2 pt-4 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/40">
-                    Delivery progress
+                <div className="rounded-[28px] bg-white p-6 sm:p-8">
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-black/40">
+                    Timeline
                   </p>
-                  {steps.map((step, i) => {
-                    const isActive = step.active;
-                    const isOpen = openStep === i;
-                    return (
-                      <div
-                        key={i}
-                        className="border-t border-black/[.06] first-of-type:border-0"
+                  <ol className="mt-5">
+                    {steps.map((step, i) => (
+                      <li
+                        key={step.label}
+                        className="relative flex gap-4 pb-6 last:pb-0"
                       >
-                        <button
-                          type="button"
-                          onClick={() => setOpenStep(isOpen ? null : i)}
-                          aria-expanded={isOpen}
-                          className="flex w-full items-center gap-4 rounded-[20px] px-4 py-4 text-left transition-colors hover:bg-black/[.03]"
-                        >
+                        {i < steps.length - 1 && (
                           <span
-                            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${isActive ? "bg-black text-white" : "bg-black/[.05] text-black/35"}`}
-                          >
-                            {isActive ? (
-                              <FaCheck size={14} />
-                            ) : (
-                              <step.icon size={16} />
-                            )}
-                          </span>
-                          <span
-                            className={`flex-1 text-[16px] font-bold ${isActive ? "" : "text-black/45"}`}
-                          >
-                            {step.label}
-                          </span>
-                          <ChevronDown
-                            className={`h-5 w-5 text-black/40 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                            className={`absolute left-5 top-10 h-[calc(100%-40px)] w-0.5 ${steps[i + 1].active ? "bg-black" : "bg-black/10"}`}
                           />
-                        </button>
-                        {isOpen && (
-                          <p className="px-4 pb-5 pl-[72px] text-[14px] leading-relaxed text-black/55">
-                            {step.label === "Order Confirmed" &&
-                              "Your order has been received and is being prepared for pickup."}
-                            {step.label === "Rider Assigned" &&
-                              "A rider has accepted your order and is heading to the pickup point."}
-                            {step.label === "Awaiting Rider" &&
-                              "We are looking for an available rider near your pickup location."}
-                            {step.label === "Ride Started" &&
-                              "The rider has started the journey with your package."}
-                            {step.label === "Delivered" &&
-                              "Your package has been successfully delivered. Thank you for choosing Pickars!"}
-                          </p>
                         )}
-                      </div>
-                    );
-                  })}
+                        <span
+                          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
+                            step.bad
+                              ? "bg-[#ff0000] text-white"
+                              : step.active
+                                ? "bg-black text-white"
+                                : "bg-black/[.05] text-black/35"
+                          }`}
+                        >
+                          {step.active && !step.bad ? (
+                            <FaCheck size={14} />
+                          ) : (
+                            <step.icon size={15} />
+                          )}
+                        </span>
+                        <div className="flex flex-1 flex-wrap items-baseline justify-between gap-x-4 pt-2">
+                          <div>
+                            <p
+                              className={`text-[16px] font-bold ${step.active ? "" : "text-black/40"}`}
+                            >
+                              {step.label}
+                            </p>
+                            {step.active && (
+                              <p className="text-[14px] text-black/55">
+                                {step.text}
+                              </p>
+                            )}
+                          </div>
+                          {step.active && when(step.time) && (
+                            <p className="text-[13px] text-black/45">
+                              {when(step.time)}
+                            </p>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
 
                 {/* Payment Receipt */}
@@ -663,7 +717,7 @@ const TrackingPage = () => {
                         {
                           Icon: FaMapMarkerAlt,
                           k: "Tracking ID",
-                          v: currentRide.trackingId,
+                          v: currentRide.trackingCode || currentRide.trackingId,
                           mono: true,
                         },
                       ].map(({ Icon, k, v, mono }) => (
