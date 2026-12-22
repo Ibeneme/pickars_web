@@ -9,7 +9,7 @@ import { RoughEdge } from "./Pickarsmosaic";
 /*  Theme                                                              */
 /* ------------------------------------------------------------------ */
 const RED = "#FFDBD3";
-const BG = "#E2D6F7"; // light purple
+const BG = "#fff4f1"; // warm blush white
 // const BG = RED;
 
 const VB_W = 1262;
@@ -35,6 +35,25 @@ const SLIDES = [
 ];
 
 const CSS = `
+@keyframes rb-spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+@keyframes rb-float { 0%,100%{transform:translateY(0) rotate(var(--r,0deg))} 50%{transform:translateY(-14px) rotate(calc(var(--r,0deg) + 8deg))} }
+@keyframes rb-draw { from{stroke-dashoffset:1} to{stroke-dashoffset:0} }
+@keyframes rb-letter { from{opacity:0;transform:translateY(.5em) rotate(6deg)} to{opacity:1;transform:none} }
+@keyframes rb-city { to { transform: translateX(-50%); } }
+@keyframes rb-speed { 0%{transform:translateX(-30vw);opacity:0} 15%{opacity:1} 100%{transform:translateX(110vw);opacity:0} }
+@keyframes rb-ping { 0%{transform:scale(1);opacity:.6} 100%{transform:scale(3);opacity:0} }
+.rb-city { animation: rb-city 40s linear infinite; }
+.rb-city-far { animation: rb-city 110s linear infinite; }
+@keyframes rb-lane { to { transform: translate(-120px,-50%); } }
+.rb-lane { animation: rb-lane .5s linear infinite; }
+@keyframes rb-dot { 0%,100%{transform:translateY(0)} 40%{transform:translateY(-.35em)} 60%{transform:translateY(0)} 75%{transform:translateY(-.1em)} }
+.rb-dot { display:inline-block; animation: rb-dot 1.1s cubic-bezier(.3,.7,.4,1) .8s 2 both; }
+.rb-speed { animation: rb-speed 3.5s linear infinite; }
+.rb-ping { transform-box: fill-box; transform-origin: center; animation: rb-ping 1.8s ease-out infinite; }
+.rb-float { animation: rb-float 6s ease-in-out infinite; }
+.rb-draw { stroke-dasharray:1; stroke-dashoffset:1; animation: rb-draw 1.6s cubic-bezier(.2,.8,.2,1) .5s forwards; }
+.rb-letter { display:inline-block; opacity:0; animation: rb-letter .6s cubic-bezier(.2,.8,.2,1) forwards; }
+@media (prefers-reduced-motion: reduce){ .rb-city,.rb-city-far,.rb-lane,.rb-dot,.rb-speed,.rb-ping,.rb-float{animation:none} .rb-letter,.rb-draw{animation:none;opacity:1;stroke-dashoffset:0} }
 @keyframes rd-glint { 0%,100%{opacity:.55} 50%{opacity:1} }
 @keyframes rd-pulse { 0%,100%{opacity:.35} 50%{opacity:.6} }
 @keyframes rd-arm   { 0%,100%{transform:translateY(0) rotate(-1.5deg)} 50%{transform:translateY(-6px) rotate(2deg)} }
@@ -132,7 +151,7 @@ function makeClouds(count: number, seed = 4): CloudDef[] {
       kind: rnd() > 0.5 ? "ltr" : "rtl",
       top: `${((band + rnd() * 0.8) / count) * 94}%`,
       width: `clamp(${Math.round(110 * s)}px, ${(14 * s).toFixed(
-        1
+        1,
       )}vw, ${Math.round(230 * s)}px)`,
       dur,
       delay: -Math.round(rnd() * dur),
@@ -200,6 +219,118 @@ const CloudSvg = ({ c }: { c: CloudDef }) => (
     </g>
   </svg>
 );
+
+/* Hero backdrop for a dispatch platform: a city skyline drifting past,
+   a dotted delivery route with a rider dot travelling pickup -> drop-off,
+   speed lines streaking by, and parcels bobbing. */
+const BUILDINGS = [
+  [0, 120],
+  [60, 190],
+  [110, 150],
+  [170, 240],
+  [230, 170],
+  [290, 210],
+  [350, 130],
+  [400, 260],
+  [470, 180],
+  [530, 220],
+  [590, 140],
+  [640, 200],
+  [700, 250],
+  [770, 160],
+  [830, 230],
+  [890, 150],
+  [940, 200],
+];
+const ROUTE =
+  "M80 330 C 260 160, 420 420, 640 250 S 980 120, 1120 300 S 1300 380, 1380 200";
+const SPEED = [
+  ["top-[38%]", "w-40", "0s"],
+  ["top-[48%]", "w-64", ".7s"],
+  ["top-[58%]", "w-32", "1.4s"],
+  ["top-[66%]", "w-52", "2.1s"],
+  ["top-[30%]", "w-24", "2.8s"],
+];
+function Skyline({
+  className,
+  fill = "#f1dcd6",
+}: {
+  className: string;
+  fill?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 1000 260"
+      preserveAspectRatio="none"
+      className={className}
+    >
+      {BUILDINGS.map(([x, h], i) => (
+        <g key={i}>
+          <rect x={x} y={260 - h} width="52" height={h} fill={fill} />
+          {Array.from({ length: Math.floor(h / 40) }, (_, r) => (
+            <rect
+              key={r}
+              x={x + 14}
+              y={260 - h + 16 + r * 40}
+              width="24"
+              height="10"
+              rx="2"
+              fill="#fff4f1"
+            />
+          ))}
+        </g>
+      ))}
+    </svg>
+  );
+}
+function HeroBackdrop() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+    >
+      {/* far skyline (slow) and near skyline (faster): parallax ride through town */}
+      <div className="rb-city-far absolute bottom-[10%] left-0 flex h-[34%] w-[200%] opacity-70">
+        <Skyline className="h-full w-1/2" fill="#f6e6e1" />
+        <Skyline className="h-full w-1/2" fill="#f6e6e1" />
+      </div>
+      <div className="rb-city absolute bottom-[10%] left-0 flex h-[24%] w-[200%]">
+        <Skyline className="h-full w-1/2" />
+        <Skyline className="h-full w-1/2" />
+      </div>
+      {/* road with lane markings rushing past */}
+      <div className="absolute inset-x-0 bottom-0 h-[10%] bg-[#2a2a2a]">
+        <div className="rb-lane absolute left-0 top-1/2 h-[6px] w-[200%] -translate-y-1/2 bg-[repeating-linear-gradient(90deg,#fff_0_60px,transparent_60px_120px)]" />
+      </div>
+      {/* delivery route with pickup, drop-off and a moving rider dot */}
+      <svg
+        viewBox="0 0 1440 500"
+        preserveAspectRatio="none"
+        fill="none"
+        className="absolute inset-x-0 top-[12%] hidden h-[60%] w-full md:block"
+      >
+        <path
+          d={ROUTE}
+          stroke="#ffb3a6"
+          strokeWidth="4"
+          strokeDasharray="2 14"
+          strokeLinecap="round"
+        />
+        <circle cx="80" cy="330" r="10" fill="#111" />
+        <circle cx="1380" cy="200" r="12" fill="#ff0000" />
+        <circle cx="1380" cy="200" r="12" fill="#ff0000" className="rb-ping" />
+      </svg>
+      {/* speed lines */}
+      {SPEED.map(([top, w, d], i) => (
+        <span
+          key={i}
+          className={`rb-speed absolute left-0 h-[3px] rounded-full bg-[#ff0000]/25 ${top} ${w}`}
+          style={{ animationDelay: d }}
+        />
+      ))}
+    </div>
+  );
+}
 
 const Clouds = memo(function Clouds() {
   return (
@@ -395,16 +526,26 @@ export default function RiderPage() {
     >
       {/* <RoughEdge position="bottom" /> */}
       <style>{CSS}</style>
-      <Clouds />
+      <HeroBackdrop />
 
       {/* very big headline, sits behind the top of the rider */}
       <h1 className="relative z-0 w-full max-w-[1262px] text-[clamp(3.6rem,17vw,28rem)] select-none pt-16 text-center md:text-[clamp(3.6rem,18vw,10rem)] font-black leading-[0.9] tracking-tighter text-black md:pt-[24px]">
-        <span> Just Send it</span>
-        <span className="ml-1 text-[#ff0000] md:ml-2">.</span>
+        <span>
+          {"Just Send it".split("").map((ch, i) => (
+            <span
+              key={i}
+              className="rb-letter"
+              style={{ animationDelay: `${0.05 * i}s` }}
+            >
+              {ch === " " ? "\u00a0" : ch}
+            </span>
+          ))}
+        </span>
+        <span className="rb-dot ml-1 text-[#ff0000] md:ml-2">.</span>
       </h1>
 
       {/* download buttons: more breathing room on mobile */}
- {/* download buttons: relative, higher z-index, and pointer events enabled */}
+      {/* download buttons: relative, higher z-index, and pointer events enabled */}
       <span className="relative z-20 mt-8 pb-6 md:mt-4 md:pb-[48px] pointer-events-auto">
         <DownloadButtons isHalf={true} iconSize={24} padding="h-13 w-13" />
       </span>
