@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * App Features: delivery options. Black section with torn edges: the photo of
+ * App Features: delivery options. Black section: the photo of
  * the app's delivery picker beside Regular / Impromptu / Premium rows that you
  * can tap, styled like the picker in the app.
  */
@@ -11,7 +11,6 @@ import { motion } from "framer-motion";
 import { Clock, Zap, Star, MapPin, ArrowRight } from "lucide-react";
 import redRiderImg from "@/assets/landing-page-images/delivery-options-ui.svg";
 import { IOS_URL, ANDROID_URL } from "@/utils/constants";
-import { TornEdge } from "@/components/landing-page/home-sections/sub-sections/demo-shared";
 
 const RED = "#ff0000";
 const ease = [0.2, 0.8, 0.2, 1] as const;
@@ -52,9 +51,6 @@ export default function AppFeaturesDeliveryOptions() {
 
   return (
     <section className="relative bg-black py-28 font-['Lufga'] text-white md:py-36">
-      <TornEdge position="top" color="#ffffff" />
-      <TornEdge position="bottom" color="#ffffff" />
-
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* header */}
         <div className="grid items-end gap-8 md:grid-cols-[1.4fr_1fr] md:gap-12">
@@ -151,7 +147,9 @@ export default function AppFeaturesDeliveryOptions() {
                   >
                     <span
                       className="grid h-14 w-14 shrink-0 place-items-center rounded-[16px]"
-                      style={{ backgroundColor: on ? color : "rgba(255,255,255,.1)" }}
+                      style={{
+                        backgroundColor: on ? color : "rgba(255,255,255,.1)",
+                      }}
                     >
                       <Icon
                         size={24}

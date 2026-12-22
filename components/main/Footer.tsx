@@ -18,7 +18,7 @@ import { IOS_URL, ANDROID_URL } from "@/utils/constants";
 import { AppleIcon, PlayIcon } from "./Navbar";
 import { SHAPES, Shape } from "@/components/atoms/delivery-shapes";
 
-const BG = "#141414";
+const BG = "#000000";
 const CREAM = "#f4efe6";
 const RED = "#ff0000";
 

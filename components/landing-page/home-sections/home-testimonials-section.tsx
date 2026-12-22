@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { motion, AnimatePresence } from "framer-motion";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
+/**
+ * Home: "Words on the street". A poster carousel on black: tall, brightly
+ * coloured cards, the chosen one large in the middle and its neighbours
+ * peeking in smaller. Each card has a short headline in white capitals on a
+ * tilted black panel, the quote and the person. Arrows, dots, a click on a
+ * side card or a swipe change it.
+ */
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 interface TestimonialItem {
   id: number;
@@ -84,11 +86,26 @@ const testimonials: TestimonialItem[] = [
   },
 ];
 
-const AUTO_ADVANCE_SECONDS = 10;
-const CIRCLE_CIRCUMFERENCE = 131.9;
-
-const RED = "#FF0000";
-const BG = "#fff";
+// short poster headline per quote (same order as above)
+const HEADLINES = [
+  "Record time. Zero stress.",
+  "Watch it live.",
+  "Careful with my cakes.",
+  "Never disappoints.",
+  "No hidden fees.",
+  "Saves me money.",
+  "Seamless, all round.",
+  "Built for PH.",
+];
+const COLORS = ["#8cff2e", "#c59af7", "#ff2a1f", "#ffc21a"]; // 4 divides 8, so neighbours never match
+const RED = "#ff0000";
+const ease = [0.2, 0.8, 0.2, 1] as const;
+const rise = (delay = 0) => ({
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-60px" },
+  transition: { duration: 0.7, delay, ease },
+});
 
 const getInitials = (name: string) => {
   const words = name.split(" ").filter((w) => w && !/^dr\.?$/i.test(w));
@@ -98,266 +115,164 @@ const getInitials = (name: string) => {
   return `${first}${last}`.toUpperCase();
 };
 
+// tilted black panel, like a cut-out sticker
+const PANEL = "polygon(3% 6%, 97% 0%, 100% 92%, 0% 100%)";
+
 export default function HomeTestimonialsSection(): React.JSX.Element {
-  const sectionRef = useRef<HTMLElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const quoteMarkRef = useRef<HTMLSpanElement>(null);
-  const progressCircleRef = useRef<SVGCircleElement>(null);
-  const prevBtnRef = useRef<HTMLButtonElement>(null);
-  const nextBtnRef = useRef<HTMLButtonElement>(null);
-  const progressTweenRef = useRef<gsap.core.Tween | null>(null);
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        containerRef.current,
-        { y: 40, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 1,
-          ease: "power4.out",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 78%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  useEffect(() => {
-    progressTweenRef.current?.kill();
-    if (!progressCircleRef.current) return;
-
-    const state = { value: 0 };
-    gsap.set(progressCircleRef.current, {
-      strokeDashoffset: CIRCLE_CIRCUMFERENCE,
-    });
-
-    progressTweenRef.current = gsap.to(state, {
-      value: 1,
-      duration: AUTO_ADVANCE_SECONDS,
-      ease: "none",
-      onUpdate: () => {
-        if (progressCircleRef.current) {
-          progressCircleRef.current.style.strokeDashoffset = String(
-            CIRCLE_CIRCUMFERENCE - CIRCLE_CIRCUMFERENCE * state.value
-          );
-        }
-      },
-      onComplete: () => {
-        setCurrentIndex((prev) => (prev + 1) % testimonials.length);
-      },
-    });
-
-    return () => {
-      progressTweenRef.current?.kill();
-    };
-  }, [currentIndex]);
-
-  const pauseAutoAdvance = () => progressTweenRef.current?.pause();
-  const resumeAutoAdvance = () => progressTweenRef.current?.resume();
-
-  const handleNext = () =>
-    setCurrentIndex((prev) => (prev + 1) % testimonials.length);
-  const handlePrev = () =>
-    setCurrentIndex(
-      (prev) => (prev - 1 + testimonials.length) % testimonials.length
-    );
-
-  const handleBtnEnter = (btn: HTMLButtonElement | null) => {
-    if (!btn) return;
-    gsap.to(btn, { y: -2, scale: 1.04, duration: 0.22, ease: "power2.out" });
+  const n = testimonials.length;
+  const [active, setActive] = useState(0);
+  const go = (d: number) => setActive((i) => (i + d + n) % n);
+  // shortest signed distance from the active card, so the ring wraps
+  const offsetOf = (i: number) => {
+    let d = i - active;
+    if (d > n / 2) d -= n;
+    if (d < -n / 2) d += n;
+    return d;
   };
-
-  const handleBtnLeave = (btn: HTMLButtonElement | null) => {
-    if (!btn) return;
-    gsap.to(btn, { y: 0, scale: 1, duration: 0.3, ease: "power3.out" });
-  };
-
-  const current = testimonials[currentIndex];
 
   return (
     <section
-      ref={sectionRef}
-      className="relative w-full overflow-hidden px-4 sm:px-6 lg:px-8 py-16 font-['Lufga'] sm:py-20 md:py-28  "
-      style={{ backgroundColor: BG }}
+      id="testimonials"
+      aria-labelledby="testimonials-title"
+      aria-roledescription="carousel"
+      className="relative w-full overflow-hidden bg-black py-24 font-['Lufga'] text-white md:py-32"
     >
-      <div
-        ref={containerRef}
-        onMouseEnter={pauseAutoAdvance}
-        onMouseLeave={resumeAutoAdvance}
-        className="mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
+      <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+        <motion.p
+          {...rise()}
+          className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/45"
+        >
+          <span className="h-px w-8 bg-white/30" /> Testimonials{" "}
+          <span className="h-px w-8 bg-white/30" />
+        </motion.p>
+        <motion.h2
+          {...rise(0.08)}
+          id="testimonials-title"
+          className="mt-5 text-[48px] font-black leading-[0.95] tracking-tight sm:text-7xl lg:text-[88px]"
+        >
+          Words on the street<span style={{ color: RED }}>.</span>
+        </motion.h2>
+        <motion.p
+          {...rise(0.16)}
+          className="mx-auto mt-5 max-w-md text-[16px] leading-relaxed text-white/55"
+        >
+          Hear what everyday senders and merchants have to say about their
+          experience with Pickars.
+        </motion.p>
+      </div>
+
+      {/* stage */}
+      <motion.div
+        {...rise(0.2)}
+        className="relative mx-auto mt-14 h-[460px] w-full touch-pan-y sm:h-[540px] md:mt-16"
+        drag="x"
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.15}
+        onDragEnd={(_, info) => {
+          if (info.offset.x < -60) go(1);
+          else if (info.offset.x > 60) go(-1);
+        }}
       >
-        {/* ───────────── LEFT: Heading + Controls ───────────── */}
-        <div className="flex flex-col items-start overflow-hidden">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
-            animate={{ opacity: 1, scale: 1, rotate: -2 }}
-            whileHover={{ scale: 1.08, rotate: 0 }}
-            transition={{ type: "spring", stiffness: 200, damping: 15 }}
-            className="mb-5 select-none bg-[#000] px-5 py-2 text-[11px] font-black uppercase tracking-widest text-white sm:mb-6 sm:px-6 sm:py-2.5 sm:text-xs md:text-sm"
-          >
-            TESTIMONIALS
-          </motion.div>
-
-          <h2 className="text-6xl font-black text-black leading-none tracking-tight sm:text-8xl">
-            Words on the Streets
-          </h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-gray-600 sm:text-base">
-            Hear what everyday senders and merchants have to say about their
-            experience with Pickars.
-          </p>
-
-          {/* Controls */}
-          <div className="mt-8 flex items-center gap-5 sm:mt-10">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <button
-                ref={prevBtnRef}
-                onClick={handlePrev}
-                onMouseEnter={() => handleBtnEnter(prevBtnRef.current)}
-                onMouseLeave={() => handleBtnLeave(prevBtnRef.current)}
-                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-red-200 bg-white text-gray-700 transition-colors hover:border-red-300 hover:bg-red-50 sm:h-14 sm:w-14"
-                aria-label="Previous Testimonial"
-              >
-                <svg
-                  className="h-5 w-5 fill-none stroke-current stroke-2"
-                  viewBox="0 0 24 24"
-                >
-                  <line x1="19" y1="12" x2="5" y2="12" />
-                  <polyline points="12 19 5 12 12 5" />
-                </svg>
-              </button>
-              <button
-                ref={nextBtnRef}
-                onClick={handleNext}
-                onMouseEnter={() => handleBtnEnter(nextBtnRef.current)}
-                onMouseLeave={() => handleBtnLeave(nextBtnRef.current)}
-                className="relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-red-200 bg-white text-gray-700 transition-colors hover:border-red-300 hover:bg-red-50 sm:h-14 sm:w-14"
-                aria-label="Next Testimonial"
-              >
-                <svg
-                  className="absolute inset-0 h-full w-full -rotate-90"
-                  viewBox="0 0 48 48"
-                >
-                  <circle
-                    cx="24"
-                    cy="24"
-                    r="21"
-                    className="fill-none stroke-red-100"
-                    strokeWidth="2"
-                  />
-                  <circle
-                    ref={progressCircleRef}
-                    cx="24"
-                    cy="24"
-                    r="21"
-                    className="fill-none stroke-[#FF0000]"
-                    strokeWidth="2.5"
-                    strokeDasharray={CIRCLE_CIRCUMFERENCE}
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <svg
-                  className="relative z-10 h-5 w-5 fill-none stroke-current stroke-2"
-                  viewBox="0 0 24 24"
-                >
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          {/* Dots */}
-          <div className="mt-6 flex flex-wrap items-center gap-1.5 sm:mt-8 sm:gap-2">
-            {testimonials.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setCurrentIndex(idx)}
-                className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 sm:h-2 ${
-                  idx === currentIndex
-                    ? "w-6 bg-[#FF0000] sm:w-8"
-                    : "w-1.5 bg-red-200 hover:bg-red-300 sm:w-2"
-                }`}
-                aria-label={`Go to testimonial ${idx + 1}`}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* ───────────── RIGHT: Stacked Quote Card ───────────── */}
-        <div className="relative w-full pb-3 pr-3 sm:pb-5 sm:pr-5">
-          {/* Background Decorative Cards */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 translate-x-3 translate-y-3 rotate-[2deg] rounded-[2rem] border border-red-200 bg-red-100 sm:translate-x-5 sm:translate-y-5 sm:rounded-[2.5rem]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 translate-x-1.5 translate-y-1.5 -rotate-[1deg] rounded-[2rem] border border-red-100 bg-white sm:translate-x-2.5 sm:translate-y-2.5 sm:rounded-[2.5rem]"
-          />
-
-          {/* Front Card */}
-          <div
-            className="relative flex w-full flex-col overflow-hidden rounded-[2rem] p-6 text-white sm:rounded-[2.5rem] sm:p-10 md:p-12"
-            style={{ backgroundColor: RED }}
-          >
-            {/* Decorative Quote Mark */}
-            <span
-              ref={quoteMarkRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-4 right-4 select-none text-[8rem] font-black leading-none text-black/[0.1] sm:right-6 sm:text-[11rem]"
+        {testimonials.map((t, i) => {
+          const d = offsetOf(i);
+          const on = d === 0;
+          const visible = Math.abs(d) <= 2;
+          const color = COLORS[i % COLORS.length];
+          return (
+            <motion.article
+              key={t.id}
+              aria-hidden={!on}
+              onClick={() => !on && setActive(i)}
+              initial={false}
+              animate={{
+                x: `calc(-50% + ${d} * min(78vw, 400px))`,
+                scale: on ? 1 : 0.86,
+                opacity: visible ? 1 : 0,
+                zIndex: 10 - Math.abs(d),
+              }}
+              transition={{ duration: 0.55, ease }}
+              className={`absolute left-1/2 top-0 flex h-full w-[74vw] max-w-[380px] flex-col justify-between overflow-hidden rounded-[28px] p-6 text-black sm:p-7 ${
+                on ? "" : "cursor-pointer"
+              }`}
+              style={{
+                backgroundColor: color,
+                pointerEvents: visible ? "auto" : "none",
+              }}
             >
-              &ldquo;
-            </span>
+              <div className="flex items-center justify-between">
+                <span className="rounded-full bg-black px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                  {t.tag}
+                </span>
+                <span className="text-[12px] font-bold tabular-nums text-black/55">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+              </div>
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentIndex}
-                initial={{ opacity: 0, y: 12, filter: "blur(2px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -12, filter: "blur(2px)" }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="relative flex flex-col justify-between gap-8 sm:gap-12"
-                aria-live="polite"
+              <div
+                className="-mx-1 bg-black px-6 py-7 text-white sm:px-7 sm:py-9"
+                style={{
+                  clipPath: PANEL,
+                  transform: `rotate(${i % 2 ? 1.5 : -1.5}deg)`,
+                }}
               >
-                <div>
-                  <span className="inline-block rounded-full bg-white px-3.5 py-1 text-[11px] font-black uppercase tracking-widest text-[#FF0000] sm:px-4 sm:py-1.5 sm:text-xs">
-                    {current.tag}
-                  </span>
+                <p className="text-[34px] font-black uppercase leading-[0.92] tracking-tight sm:text-[44px]">
+                  {HEADLINES[i]}
+                </p>
+              </div>
 
-                  <p className="mt-6 text-lg font-extrabold leading-relaxed tracking-tight sm:text-xl md:text-2xl">
-                    &ldquo;{current.quote}&rdquo;
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-4 border-t border-white/30 pt-5 sm:pt-6">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black text-sm font-black text-white sm:h-13 sm:w-13 sm:text-base"
-                  >
-                    {getInitials(current.author)}
+              <div>
+                <p className="line-clamp-3 text-[14px] font-medium leading-snug text-black/80">
+                  “{t.quote}”
+                </p>
+                <div className="mt-4 flex items-center gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-black text-[13px] font-bold text-white">
+                    {getInitials(t.author)}
                   </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold sm:text-base md:text-lg">
-                      {current.author}
-                    </p>
-                    <p className="truncate text-xs font-medium text-white/80 sm:text-sm">
-                      {current.role}
-                    </p>
-                  </div>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[15px] font-black">
+                      {t.author}
+                    </span>
+                    <span className="block truncate text-[12px] font-medium text-black/60">
+                      {t.role}
+                    </span>
+                  </span>
                 </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
+              </div>
+            </motion.article>
+          );
+        })}
+      </motion.div>
+
+      {/* controls */}
+      <div className="mt-10 flex items-center justify-center gap-6">
+        <button
+          type="button"
+          aria-label="Previous testimonial"
+          onClick={() => go(-1)}
+          className="grid h-12 w-12 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white hover:text-black"
+        >
+          <ArrowLeft size={18} />
+        </button>
+        <div className="flex gap-2">
+          {testimonials.map((t, i) => (
+            <button
+              key={t.id}
+              type="button"
+              aria-label={`Show testimonial ${i + 1}`}
+              aria-current={i === active}
+              onClick={() => setActive(i)}
+              className={`h-2 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-white" : "w-2 bg-white/30 hover:bg-white/60"}`}
+            />
+          ))}
         </div>
+        <button
+          type="button"
+          aria-label="Next testimonial"
+          onClick={() => go(1)}
+          className="grid h-12 w-12 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white hover:text-black"
+        >
+          <ArrowRight size={18} />
+        </button>
       </div>
     </section>
   );

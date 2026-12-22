@@ -8,12 +8,7 @@ import React from "react";
 import Image from "next/image";
 import photo from "@/assets/landing-page-images/home-hero.svg";
 import { SHAPES, Shape } from "@/components/atoms/delivery-shapes";
-import {
-  TornEdge,
-  useInView,
-  REVEAL_CSS,
-  EDGE_PATH,
-} from "./sub-sections/demo-shared";
+import { useInView, REVEAL_CSS } from "./sub-sections/demo-shared";
 
 const RED = "#ff0000";
 const TILE = "#1c1c1c"; // tile colour; also the shapes' cut-out colour
@@ -26,19 +21,8 @@ export default function AppDemos() {
       ref={ref}
       id="app-demo"
       aria-labelledby="app-demo-title"
-      className={`relative z-10 mt-10 w-full bg-black px-4 pb-36 pt-16 font-['Lufga'] text-white sm:px-6 md:pt-20 lg:px-8 ${seen ? "rv-in" : ""}`}
+      className={`relative z-10 w-full bg-black px-4 pb-36 pt-16 font-['Lufga'] text-white sm:px-6 md:pt-20 lg:px-8 ${seen ? "rv-in" : ""}`}
     >
-      {/* torn black edge rising out of the top of the section */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 2576 395"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-[calc(100%-1px)] z-20 block h-12 w-full md:h-20 lg:h-24"
-      >
-        <path d={EDGE_PATH} fill="#000" />
-      </svg>
-      <TornEdge position="bottom" color="#ffffff" />
-
       <div className="relative mx-auto max-w-6xl">
         {/* header */}
         <div className="mx-auto max-w-3xl text-center">
@@ -81,10 +65,13 @@ export default function AppDemos() {
         <ul
           aria-label="Things we deliver"
           style={{ "--d": ".4s" } as React.CSSProperties}
-          className="rv mt-8 grid grid-cols-4 gap-2.5 sm:gap-4 md:mt-10 lg:grid-cols-8"
+          className="rv -mx-4 mt-8 flex snap-x snap-mandatory scroll-pl-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:scroll-pl-6 sm:px-6 md:mt-10 lg:mx-0 lg:grid lg:grid-cols-8 lg:gap-4 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {SHAPES.map((sh) => (
-            <li key={sh.label} className="group flex flex-col items-center">
+            <li
+              key={sh.label}
+              className="group flex w-[38vw] max-w-[180px] shrink-0 snap-start flex-col items-center lg:w-auto lg:max-w-none"
+            >
               <div
                 className="grid aspect-square w-full place-items-center rounded-[22px] transition-colors duration-300 sm:rounded-[28px]"
                 style={{ backgroundColor: TILE }}

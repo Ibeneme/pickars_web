@@ -16,7 +16,6 @@ import {
 } from "@/utils/seo/schema";
 import { SITE, absoluteUrl, OG_IMAGES } from "@/utils/seo/config";
 import RiderPage from "@/components/landing-page/home-sections/rider-svg";
-import FAQsClientPage from "@/components/landing-page/faqs/faq-section";
 import PickarsIntro from "@/components/landing-page/home-sections/intro";
 import PickarsMosaic from "@/components/landing-page/home-sections/Pickarsmosaic";
 import TownMarquee from "@/components/landing-page/home-sections/sub-sections/city-marquee";
@@ -24,6 +23,7 @@ import WhyPickars from "@/components/landing-page/home-sections/why-pickars";
 import FeatureSlider from "@/components/landing-page/home-sections/featureslider";
 import PickarsVendors from "@/components/landing-page/home-sections/vendors";
 import AppDemos from "@/components/landing-page/home-sections/app-demos";
+import HowItWorks from "@/components/landing-page/home-sections/how-it-works";
 
 const TITLE = "Pickars: Your doorstep deliveries, redefined";
 const DESCRIPTION =
@@ -54,7 +54,7 @@ const homeSchema = graph(
     },
   },
   localBusinessSchema(),
-  mobileAppSchema()
+  mobileAppSchema(),
 );
 
 export default function HomePage() {
@@ -66,9 +66,7 @@ export default function HomePage() {
 
         <AppDemos />
         <HomeWithMapSection />
-        <div style={{ marginTop: -120 }}>
-          <FAQsClientPage limit={4} />
-        </div>
+        <HowItWorks />
         <HomeTestimonialsSection />
       </div>
     </div>
