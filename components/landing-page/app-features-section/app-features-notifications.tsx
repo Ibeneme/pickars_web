@@ -91,13 +91,24 @@ export default function AppFeaturesNotifications() {
             {...rise()}
             className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/45"
           >
-            <span className="h-px w-8 bg-black/30" /> Smart alerts
+            <span className="h-px w-8 bg-black/30" /> Notifications
           </motion.p>
           <motion.h2
             {...rise(0.08)}
             className="mt-5 text-[48px] font-black leading-[0.95] tracking-tight sm:text-7xl lg:text-[80px]"
           >
-            Never lose an update<span style={{ color: RED }}>.</span>
+            Never miss
+            <br />
+            an{" "}
+            <span className="whitespace-nowrap">
+              <span
+                className="inline-block -rotate-3 rounded-[0.22em] px-[0.2em] pb-[0.08em] text-white"
+                style={{ backgroundColor: RED }}
+              >
+                update
+              </span>
+              <span style={{ color: RED }}>.</span>
+            </span>
           </motion.h2>
           <motion.p
             {...rise(0.16)}

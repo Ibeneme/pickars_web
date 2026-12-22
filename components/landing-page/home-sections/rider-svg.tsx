@@ -34,7 +34,7 @@ const SLIDES = [
   },
 ];
 
-const CSS = `
+export const CSS = `
 @keyframes rb-spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
 @keyframes rb-float { 0%,100%{transform:translateY(0) rotate(var(--r,0deg))} 50%{transform:translateY(-14px) rotate(calc(var(--r,0deg) + 8deg))} }
 @keyframes rb-draw { from{stroke-dashoffset:1} to{stroke-dashoffset:0} }
@@ -283,7 +283,7 @@ function Skyline({
     </svg>
   );
 }
-function HeroBackdrop() {
+export function HeroBackdrop() {
   return (
     <div
       aria-hidden
@@ -530,16 +530,21 @@ export default function RiderPage() {
 
       {/* very big headline, sits behind the top of the rider */}
       <h1 className="relative z-0 w-full max-w-[1262px] text-[clamp(3.6rem,17vw,28rem)] select-none pt-16 text-center md:text-[clamp(3.6rem,18vw,10rem)] font-black leading-[0.9] tracking-tighter text-black md:pt-[24px]">
-        <span>
-          {"Just Send it".split("").map((ch, i) => (
-            <span
-              key={i}
-              className="rb-letter"
-              style={{ animationDelay: `${0.05 * i}s` }}
-            >
-              {ch === " " ? "\u00a0" : ch}
-            </span>
-          ))}
+        <span className="rb-letter" style={{ animationDelay: "0s" }}>
+          Just
+        </span>{" "}
+        <span
+          className="rb-letter rounded-[0.18em] px-[0.12em] pb-[0.08em] text-white"
+          style={{
+            animationDelay: ".25s",
+            backgroundColor: "#ff0000",
+            rotate: "-3deg",
+          }}
+        >
+          Send
+        </span>{" "}
+        <span className="rb-letter" style={{ animationDelay: ".5s" }}>
+          it
         </span>
         <span className="rb-dot ml-1 text-[#ff0000] md:ml-2">.</span>
       </h1>

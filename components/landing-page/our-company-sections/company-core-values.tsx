@@ -93,8 +93,16 @@ export const CompanyCoreValues: React.FC = () => {
           </div>
 
           <h2 className="text-3xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-5xl xl:text-6xl">
-            Igniting and driving the ultimate{" "}
-            <span style={{ color: PRIMARY_COLOR }}>goal</span>
+            What we{" "}
+            <span className="whitespace-nowrap">
+              <span
+                className="inline-block -rotate-3 rounded-[0.22em] px-[0.2em] pb-[0.08em] text-white"
+                style={{ backgroundColor: PRIMARY_COLOR }}
+              >
+                stand for
+              </span>
+              <span style={{ color: PRIMARY_COLOR }}>.</span>
+            </span>
           </h2>
 
           <p className="mt-5 max-w-md text-sm leading-relaxed text-gray-600 sm:text-base">

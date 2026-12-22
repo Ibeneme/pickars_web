@@ -32,28 +32,20 @@ export const CompanyHero: React.FC = () => {
           animate="visible"
           className="flex w-full flex-col items-center text-center"
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
-            animate={{ opacity: 1, scale: 1, rotate: -2 }}
-            whileHover={{ scale: 1.08, rotate: 0 }}
-            transition={{ type: "spring", stiffness: 200, damping: 15 }}
-            className="mb-4 sm:mb-6 px-5 sm:px-6 py-2 sm:py-2.5 bg-[#FF0000] text-white font-black text-[11px] sm:text-xs md:text-sm uppercase tracking-widest cursor-default select-none"
-            style={{
-              maskImage:
-                "radial-gradient(circle 5px at calc(100% - 2.5px) 50%, #0000 99%, #000 100%)",
-              WebkitMaskImage:
-                "conic-gradient(from -45deg at 50% 50%, #000 0 90deg, #0000 0) 0 0/10px 10px repeat",
-            }}
-          >
-            ABOUT PICKARS
-          </motion.div>
-
           <motion.h1
             variants={itemVariants}
             className="mb-5 text-4xl font-black leading-[1.05] tracking-tight text-gray-900 sm:text-6xl md:text-7xl lg:text-6xl"
           >
-            get your goods{" "}
-            <span className="relative inline-block text-[#FF0000]">going.</span>
+            Get your goods{" "}
+            <span className="whitespace-nowrap">
+              <span
+                className="inline-block -rotate-3 rounded-[0.22em] px-[0.2em] pb-[0.08em] text-white"
+                style={{ backgroundColor: "#ff0000" }}
+              >
+                going
+              </span>
+              <span className="text-[#FF0000]">.</span>
+            </span>
           </motion.h1>
           <motion.p
             variants={itemVariants}

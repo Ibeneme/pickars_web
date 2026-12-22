@@ -5,7 +5,7 @@ import React from "react";
 import Image from "next/image";
 import { motion, type Variants } from "framer-motion";
 import phoneInPocket from "@/assets/landing-page-images/phone-in-pocket.svg";
-import photo from  "@/assets/landing-page-images/home-hero.svg";
+import photo from "@/assets/landing-page-images/home-hero.svg";
 import DownloadButtons from "@/components/atoms/buttons/DownloadButtons";
 
 const fadeUpVariant: Variants = {
@@ -40,30 +40,23 @@ export const CompanyMission: React.FC = () => {
             variants={fadeUpVariant}
             className="relative bg-black rounded-[32px] sm:rounded-[40px] p-4 sm:p-6 md:p-8 flex flex-col justify-between overflow-hidden min-h-[500px] sm:min-h-[580px]"
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
-              animate={{ opacity: 1, scale: 1, rotate: -2 }}
-              whileHover={{ scale: 1.08, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 200, damping: 15 }}
-              className="mb-4 sm:mb-6 px-5 sm:px-6 py-2 max-w-[210px] sm:py-2.5 bg-[#FF0000] text-white font-black text-[11px] sm:text-xs md:text-sm uppercase tracking-widest cursor-default select-none"
-              style={{
-                maskImage:
-                  "radial-gradient(circle 5px at calc(100% - 2.5px) 50%, #0000 99%, #000 100%)",
-                WebkitMaskImage:
-                  "conic-gradient(from -45deg at 50% 50%, #000 0 90deg, #0000 0) 0 0/10px 10px repeat",
-              }}
-            >
-              Our Core Mission
-            </motion.div>
-
             <div className="my-6">
               <h2 className="text-4xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-[1.08]">
-                The Pickars Mission
+                Why we built{" "}
+                <span className="whitespace-nowrap">
+                  <span
+                    className="inline-block -rotate-3 rounded-[0.22em] px-[0.2em] pb-[0.08em] text-white"
+                    style={{ backgroundColor: "#ff0000" }}
+                  >
+                    Pickars
+                  </span>
+                  <span className="text-[#ff0000]">.</span>
+                </span>
               </h2>
               <p className="mt-5 text-base sm:text-lg font-normal leading-relaxed text-zinc-300">
                 We started Pickars out of a simple frustration: sending items
-                across Port Harcourt shouldn&apos;t require countless phone calls,
-                unreliable dispatchers, or endless tracking anxiety.
+                across Port Harcourt shouldn&apos;t require countless phone
+                calls, unreliable dispatchers, or endless tracking anxiety.
               </p>
               <p className="mt-4 text-base sm:text-lg font-normal leading-relaxed text-zinc-300">
                 Today, we back your business and personal deliveries with

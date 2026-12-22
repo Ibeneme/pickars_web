@@ -151,7 +151,27 @@ export default function HomeTestimonialsSection(): React.JSX.Element {
           id="testimonials-title"
           className="mt-5 text-[48px] font-black leading-[0.95] tracking-tight sm:text-7xl lg:text-[88px]"
         >
-          Words on the street<span style={{ color: RED }}>.</span>
+          Words on
+          <br />
+          the{" "}
+          <span className="whitespace-nowrap">
+            <motion.span
+              initial={{ rotate: 0, scale: 0.7, opacity: 0 }}
+              whileInView={{ rotate: -3, scale: 1, opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{
+                type: "spring",
+                stiffness: 200,
+                damping: 14,
+                delay: 0.35,
+              }}
+              className="inline-block rounded-[18px] px-4 pb-2 text-white sm:rounded-[26px] sm:px-6"
+              style={{ backgroundColor: RED }}
+            >
+              street
+            </motion.span>
+            <span style={{ color: RED }}>.</span>
+          </span>
         </motion.h2>
         <motion.p
           {...rise(0.16)}

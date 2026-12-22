@@ -59,14 +59,24 @@ export default function AppFeaturesDeliveryOptions() {
               {...rise()}
               className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/45"
             >
-              <span className="h-px w-8 bg-white/30" /> Flexible booking
+              <span className="h-px w-8 bg-white/30" /> Delivery options
             </motion.p>
             <motion.h2
               {...rise(0.08)}
               className="mt-5 text-[48px] font-black leading-[0.95] tracking-tight sm:text-7xl lg:text-[88px]"
             >
-              Set your route, pick your speed
-              <span style={{ color: RED }}>.</span>
+              Set your route,
+              <br />
+              pick your{" "}
+              <span className="whitespace-nowrap">
+                <span
+                  className="inline-block -rotate-3 rounded-[0.22em] px-[0.2em] pb-[0.08em] text-white"
+                  style={{ backgroundColor: RED }}
+                >
+                  speed
+                </span>
+                <span style={{ color: RED }}>.</span>
+              </span>
             </motion.h2>
           </div>
           <motion.p

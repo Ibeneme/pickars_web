@@ -7,7 +7,7 @@ import { faqData, FAQItem } from "./faq-data";
 const ACCENT = "#FF0000"; // open question + highlights (swap for any colour)
 const WHATSAPP_NUMBER = "2349164860591"; // 0916 486 0591
 const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  "Hi Pickars! I have a question."
+  "Hi Pickars! I have a question.",
 )}`;
 
 interface FAQsClientPageProps {
@@ -94,15 +94,35 @@ const FAQsClientPage: React.FC<FAQsClientPageProps> = ({
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         {/* LEFT: heading + contact card */}
         <aside className="lg:sticky lg:top-32 lg:self-start">
+          <p className="mb-6 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/45">
+            <span className="h-px w-8 bg-black/30" /> FAQs
+          </p>
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 120, damping: 16 }}
-            className="text-6xl font-black leading-none tracking-tight sm:text-8xl"
+            className="text-[clamp(3rem,13vw,6rem)] font-black leading-[0.95] tracking-tight lg:text-[clamp(3rem,6.2vw,6rem)]"
           >
-            FAQs<span style={{ color: ACCENT }}>.</span>
+            Got
+            <br />
+            <span className="whitespace-nowrap">
+              <motion.span
+                initial={{ rotate: 0, scale: 0.7, opacity: 0 }}
+                animate={{ rotate: -3, scale: 1, opacity: 1 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 200,
+                  damping: 14,
+                  delay: 0.3,
+                }}
+                className="inline-block rounded-[0.22em] px-[0.2em] pb-[0.08em] text-white"
+                style={{ backgroundColor: ACCENT }}
+              >
+                questions
+              </motion.span>
+              <span style={{ color: ACCENT }}>?</span>
+            </span>
           </motion.h1>
-
           <p className="mt-6 max-w-sm text-lg leading-relaxed text-black/70 sm:text-xl">
             Quick answers about sending, receiving and getting around with
             Pickars.

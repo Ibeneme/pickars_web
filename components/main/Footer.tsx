@@ -86,8 +86,15 @@ const Footer: React.FC = () => {
       <div className="mx-auto max-w-7xl px-5 pt-20 sm:px-8 md:pt-28">
         {/* headline left, text and stores right */}
         <div className="grid items-end gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
-          <h2 className="text-[60px] font-black text-white leading-[0.88] tracking-[-0.05em] sm:text-[104px] lg:text-[136px]">
-            Just send it<span style={{ color: RED }}>.</span>
+          <h2 className="text-[60px] font-black text-white leading-[0.88] tracking-[-0.05em] sm:text-[96px] lg:text-[112px] lg:whitespace-nowrap">
+            Just{" "}
+            <span
+              className="inline-block -rotate-3 rounded-[0.18em] px-[0.12em] pb-[0.08em] text-white"
+              style={{ backgroundColor: RED }}
+            >
+              send
+            </span>{" "}
+            it<span style={{ color: RED }}>.</span>
           </h2>
           <div className="lg:pb-4">
             <p className="max-w-sm text-[16px] leading-relaxed text-white/60">

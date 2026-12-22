@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  CSS as HERO_CSS,
+  HeroBackdrop,
+} from "@/components/landing-page/home-sections/rider-svg";
 import React, { memo } from "react";
 import DownloadButtons from "@/components/atoms/buttons/DownloadButtons";
 
@@ -7,7 +11,7 @@ import DownloadButtons from "@/components/atoms/buttons/DownloadButtons";
 /*  Theme                                                              */
 /* ------------------------------------------------------------------ */
 /* Theme */
-const BG = "#E2D6F7"; // light purple
+const BG = "#fff4f1"; // warm blush white, same as the home hero
 
 const CSS = `
 @keyframes cloud-ltr {
@@ -91,7 +95,7 @@ function makeClouds(count: number, seed = 4): CloudDef[] {
       kind: rnd() > 0.5 ? "ltr" : "rtl",
       top: `${((band + rnd() * 0.8) / count) * 94}%`,
       width: `clamp(${Math.round(110 * s)}px, ${(14 * s).toFixed(
-        1
+        1,
       )}vw, ${Math.round(230 * s)}px)`,
       dur,
       delay: -Math.round(rnd() * dur),
@@ -212,11 +216,18 @@ export default function AboutUsHero() {
       style={{ backgroundColor: BG }}
     >
       <style>{CSS}</style>
-      <Clouds />
+      <style>{HERO_CSS}</style>
+      <HeroBackdrop />
 
       {/* Hero Header with "About Us" */}
       <h1 className="relative pt-[120px] z-0 w-full max-w-[1262px] text-[clamp(3.6rem,17vw,28rem)] select-none text-center md:text-[clamp(3.6rem,18vw,10rem)] font-black leading-[0.9] tracking-tighter text-black">
-        <span>About Us</span>
+        <span>About</span>{" "}
+        <span
+          className="inline-block rounded-[0.18em] px-[0.12em] pb-[0.08em] text-white"
+          style={{ backgroundColor: "#ff0000", rotate: "-3deg" }}
+        >
+          Us
+        </span>
         <span className="ml-1 text-[#ff0000] md:ml-2">.</span>
       </h1>
 

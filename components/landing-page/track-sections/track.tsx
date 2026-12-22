@@ -275,7 +275,11 @@ const TrackingPage = () => {
               animate={{ opacity: 1, y: 0 }}
               className={`inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/45 ${searched ? "justify-center" : ""}`}
             >
-              <span className="h-px w-8 bg-black/30" /> Live tracking
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inset-0 animate-ping rounded-full bg-[#ff0000]" />
+                <span className="relative h-2 w-2 rounded-full bg-[#ff0000]" />
+              </span>
+              Live tracking
             </motion.p>
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
@@ -283,7 +287,24 @@ const TrackingPage = () => {
               transition={{ delay: 0.05 }}
               className="mt-5 text-[52px] font-black leading-[0.92] tracking-tight sm:text-7xl lg:text-[92px]"
             >
-              Track your package<span className="text-[#ff0000]">.</span>
+              Track your
+              <br />
+              <span className="whitespace-nowrap">
+                <motion.span
+                  initial={{ rotate: 0, scale: 0.7, opacity: 0 }}
+                  animate={{ rotate: -3, scale: 1, opacity: 1 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 200,
+                    damping: 14,
+                    delay: 0.3,
+                  }}
+                  className="inline-block rounded-[18px] bg-[#ff0000] px-4 pb-2 text-white sm:rounded-[26px] sm:px-5"
+                >
+                  package
+                </motion.span>
+                <span className="text-[#ff0000]">.</span>
+              </span>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 20 }}

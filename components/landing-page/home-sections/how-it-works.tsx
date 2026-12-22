@@ -36,7 +36,7 @@ const STEPS = [
     Icon: Navigation,
     title: "Track it live",
     text: "A verified rider is matched to you. Follow every turn on the map and call your rider from the app.",
-    bg: "#f8d3ea",
+    bg: "#e3dcff",
     chip: "#7c6cff",
     tilt: 3,
     y: -6,

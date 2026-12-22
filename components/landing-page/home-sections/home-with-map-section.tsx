@@ -311,13 +311,43 @@ const HomeWithMapSection: React.FC = () => {
               {...rise(0)}
               className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/45"
             >
-              <span className="h-px w-8 bg-black/30" /> Live tracking
+              <span className="relative flex h-2 w-2">
+                <span
+                  className="absolute inset-0 animate-ping rounded-full"
+                  style={{ backgroundColor: RED }}
+                />
+                <span
+                  className="relative h-2 w-2 rounded-full"
+                  style={{ backgroundColor: RED }}
+                />
+              </span>
+              Live tracking
             </motion.p>
             <motion.h2
               {...rise(0.08)}
               className="mt-5 text-[52px] font-black leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl"
             >
-              Your rider, one tap away<span style={{ color: RED }}>.</span>
+              Your package,
+              <br />
+              on the{" "}
+              <span className="whitespace-nowrap">
+                <motion.span
+                  initial={{ rotate: 0, scale: 0.7, opacity: 0 }}
+                  whileInView={{ rotate: -3, scale: 1, opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 200,
+                    damping: 14,
+                    delay: 0.35,
+                  }}
+                  className="inline-block rounded-[18px] px-4 pb-2 text-white sm:rounded-[26px] sm:px-5"
+                  style={{ backgroundColor: RED }}
+                >
+                  move
+                </motion.span>
+                <span style={{ color: RED }}>.</span>
+              </span>
             </motion.h2>
           </div>
           <motion.div

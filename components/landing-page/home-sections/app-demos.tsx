@@ -26,19 +26,27 @@ export default function AppDemos() {
       <div className="relative mx-auto max-w-6xl">
         {/* header */}
         <div className="mx-auto max-w-3xl text-center">
-          <p className="rv inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-4 py-1.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-white/70">
-            The delivery journey
-          </p>
           <h2
             id="app-demo-title"
             style={{ "--d": ".1s" } as React.CSSProperties}
-            className="rv mt-6 text-5xl font-black leading-[0.95] tracking-tight sm:text-7xl md:text-8xl"
+            className="rv text-5xl font-black leading-[0.95] tracking-tight sm:text-7xl md:text-8xl"
           >
-            Straight to your doorstep<span style={{ color: RED }}>.</span>
+            Straight to
+            <br />
+            your{" "}
+            <span className="whitespace-nowrap">
+              <span
+                className="inline-block -rotate-3 rounded-[18px] px-4 pb-2 text-white sm:rounded-[26px] sm:px-6"
+                style={{ backgroundColor: RED }}
+              >
+                doorstep
+              </span>
+              <span style={{ color: RED }}>.</span>
+            </span>
           </h2>
           <p
             style={{ "--d": ".2s" } as React.CSSProperties}
-            className="rv mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/55"
+            className="rv mx-auto mt-7 max-w-xl text-[17px] leading-relaxed text-white/60"
           >
             Five simple steps in the Pickars app: book a rider, get matched,
             track it live, call your rider, and get it delivered.
