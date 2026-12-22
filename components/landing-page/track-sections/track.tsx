@@ -1,6 +1,6 @@
-'use client'
+"use client";
 import { useState, useEffect } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   FaSearch,
   FaBicycle,
@@ -15,7 +15,14 @@ import {
   FaCheck,
   FaCalendarAlt,
 } from "react-icons/fa";
-import { ChevronDown } from "lucide-react";
+import {
+  ChevronDown,
+  ArrowRight,
+  MapPin,
+  UserRound,
+  CreditCard,
+} from "lucide-react";
+import { LiveMap } from "@/components/landing-page/home-sections/home-with-map-section";
 import { useDispatch, useSelector } from "react-redux";
 
 import { getManualRide } from "@/api/slices/manualRideSlice";
@@ -28,7 +35,7 @@ const TrackingPage = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   const { currentRide, loading, error } = useSelector(
-    (state: RootState) => state.manualRide || {}
+    (state: RootState) => state.manualRide || {},
   );
 
   const {
@@ -41,8 +48,7 @@ const TrackingPage = () => {
   const [searched, setSearched] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [openStep, setOpenStep] = useState<number | null>(null);
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
+  const [demoDelivered, setDemoDelivered] = useState(false); // example map in the hero
 
   // Payment Modal State
   const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -69,7 +75,7 @@ const TrackingPage = () => {
         verifyPayment({
           orderID: currentRide._id,
           reference: ref,
-        })
+        }),
       );
     }
   }, [dispatch, currentRide?._id]);
@@ -194,91 +200,161 @@ const TrackingPage = () => {
   };
 
   return (
-    <main className="min-h-screen bg-[#f8f9fa] font-['Lufga'] text-[#121212] pt-[120px]">
-
-      <motion.div
-        className="fixed top-0 left-0 right-0 z-[100] h-1 bg-red-600 origin-left"
-        style={{ scaleX }}
-      />
-
+    <main className="min-h-screen bg-[#f4f4f4] pt-[120px] font-['Lufga'] text-[#111]">
       <div className="mx-auto max-w-7xl px-6 pb-24 pt-16">
-        {/* Header */}
-        <div className="mb-16 text-center">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-3 inline-block text-xs font-bold uppercase tracking-[0.5em] text-red-600"
+        {/* Hero: search on the left, a live example map on the right (until you search) */}
+        <div
+          className={`mb-16 grid items-center gap-12 ${searched ? "" : "lg:grid-cols-[1.05fr_1fr] lg:gap-16"}`}
+        >
+          <div
+            className={searched ? "mx-auto w-full max-w-2xl text-center" : ""}
           >
-            REAL-TIME LOGISTICS
-          </motion.span>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-6xl md:text-7xl font-black tracking-tighter"
-          >
-            Track your <span className="text-red-600">Delivery</span>
-          </motion.h1>
-          <p className="mt-4 text-gray-500 text-lg max-w-xl mx-auto">
-            Enter your tracking ID for live updates and rider location.
-          </p>
-        </div>
-
-        {/* Search */}
-        <div className="max-w-2xl mx-auto mb-10">
-          <form onSubmit={handleSearch} className="relative">
-            <input
-              type="text"
-              placeholder="Enter Tracking ID (e.g. RD-938472)"
-              value={trackingId}
-              onChange={(e) => setTrackingId(e.target.value)}
-              className="w-full rounded-3xl border border-gray-200 bg-white px-8 py-7 text-lg outline-none focus:border-red-600 focus:ring-4 focus:ring-red-100 transition-all duration-300"
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="absolute right-3 top-1/2 -translate-y-1/2 bg-red-600 hover:bg-red-700 text-white px-10 py-4 rounded-2xl font-bold transition-all disabled:opacity-70 flex items-center gap-2"
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={`inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/45 ${searched ? "justify-center" : ""}`}
             >
-              {loading ? "Searching..." : <FaSearch className="text-xl" />}
-            </button>
-          </form>
+              <span className="h-px w-8 bg-black/30" /> Live tracking
+            </motion.p>
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05 }}
+              className="mt-5 text-[52px] font-black leading-[0.92] tracking-tight sm:text-7xl lg:text-[92px]"
+            >
+              Track your package<span className="text-[#ff0000]">.</span>
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className={`mt-5 max-w-lg text-[17px] leading-relaxed text-black/60 ${searched ? "mx-auto" : ""}`}
+            >
+              Enter your tracking ID to see your rider, every stage of the trip,
+              and the moment it&apos;s delivered.
+            </motion.p>
 
-          {recentSearches.length > 0 && (
-            <div className="mt-6">
-              <div className="flex items-center justify-between mb-3 px-1">
-                <div className="flex items-center gap-2 text-sm text-gray-500">
-                  <FaHistory />
-                  <span>Recent Searches</span>
-                </div>
-                <button
-                  onClick={clearHistory}
-                  className="text-xs text-gray-400 hover:text-red-600 transition-colors"
+            {/* Search */}
+            <motion.form
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 }}
+              onSubmit={handleSearch}
+              className="relative mt-8"
+            >
+              <input
+                type="text"
+                aria-label="Tracking ID"
+                placeholder="Enter tracking ID"
+                value={trackingId}
+                onChange={(e) => setTrackingId(e.target.value)}
+                className="h-[68px] w-full rounded-full border-2 border-black/10 bg-white pl-7 pr-[150px] text-[17px] font-medium outline-none transition-colors placeholder:text-black/35 focus:border-black"
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                className="absolute right-2 top-1/2 flex h-[52px] -translate-y-1/2 items-center gap-2 rounded-full bg-black px-6 text-[15px] font-bold text-white transition-colors hover:bg-[#ff0000] disabled:opacity-70"
+              >
+                {loading ? (
+                  "Searching…"
+                ) : (
+                  <>
+                    Track <ArrowRight size={17} />
+                  </>
+                )}
+              </button>
+            </motion.form>
+
+            {recentSearches.length > 0 && (
+              <div className="mt-5">
+                <div
+                  className={`mb-2.5 flex items-center gap-3 px-1 text-[13px] text-black/45 ${searched ? "justify-center" : "justify-between"}`}
                 >
-                  Clear all
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {recentSearches.map((id) => (
-                  <motion.button
-                    key={id}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => handleSearch(undefined, id)}
-                    className="group flex items-center gap-2 bg-white border border-gray-200 hover:border-red-200 px-5 py-3 rounded-2xl text-sm font-medium text-gray-700 hover:text-red-700 transition-all"
+                  <span className="flex items-center gap-2">
+                    <FaHistory /> Recent
+                  </span>
+                  <button
+                    onClick={clearHistory}
+                    className="text-[12px] text-black/40 transition-colors hover:text-[#ff0000]"
                   >
-                    {id}
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeFromHistory(id);
-                      }}
-                      className="text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
+                    Clear all
+                  </button>
+                </div>
+                <div
+                  className={`flex flex-wrap gap-2 ${searched ? "justify-center" : ""}`}
+                >
+                  {recentSearches.map((id) => (
+                    <button
+                      key={id}
+                      onClick={() => handleSearch(undefined, id)}
+                      className="group flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 font-mono text-[13px] font-semibold text-black/70 transition-colors hover:border-black hover:text-black"
                     >
-                      <FaTimes size={14} />
+                      {id}
+                      <span
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeFromHistory(id);
+                        }}
+                        className="text-black/30 transition-colors hover:text-[#ff0000]"
+                      >
+                        <FaTimes size={12} />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {!searched && (
+              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-[14px] font-medium text-black/60">
+                {[
+                  { Icon: MapPin, label: "Live rider location" },
+                  { Icon: UserRound, label: "Rider details" },
+                  { Icon: CreditCard, label: "Pay securely" },
+                ].map(({ Icon, label }) => (
+                  <span key={label} className="flex items-center gap-2">
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-black/[.05]">
+                      <Icon size={15} />
                     </span>
-                  </motion.button>
+                    {label}
+                  </span>
                 ))}
               </div>
-            </div>
+            )}
+          </div>
+
+          {!searched && (
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2, duration: 0.7 }}
+              className="relative h-[420px] overflow-hidden rounded-[32px] border border-black/[.06] sm:h-[500px]"
+            >
+              <LiveMap onArrive={setDemoDelivered} />
+              <div className="absolute left-3 right-3 top-3 rounded-[20px] border border-black/[.06] bg-white p-4 sm:left-5 sm:right-auto sm:top-5 sm:w-[290px]">
+                <div className="flex items-center justify-between">
+                  <span
+                    className="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-white transition-colors duration-500"
+                    style={{
+                      backgroundColor: demoDelivered ? "#111" : "#ff0000",
+                    }}
+                  >
+                    {demoDelivered ? "Delivered" : "In transit"}
+                  </span>
+                  <span className="text-[11px] font-medium text-black/40">
+                    Example
+                  </span>
+                </div>
+                <p className="mt-2.5 text-[16px] font-bold">
+                  {demoDelivered
+                    ? "Delivered at Trans Amadi"
+                    : "On the way to Trans Amadi"}
+                </p>
+                <p className="mt-0.5 text-[12px] text-black/50">
+                  Chinedu O. · Bajaj Boxer · RSH-482-KP
+                </p>
+              </div>
+            </motion.div>
           )}
         </div>
 
@@ -287,296 +363,245 @@ const TrackingPage = () => {
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            className="max-w-6xl mx-auto"
+            className="mx-auto max-w-5xl"
           >
-            {error ? (
-              <div className="text-center py-20 bg-white rounded-3xl border border-red-100">
-                <div className="mx-auto w-20 h-20 rounded-full bg-red-100 flex items-center justify-center mb-6">
-                  <FaSearch className="text-4xl text-red-500" />
+            {loading && !currentRide && !error ? (
+              <div className="rounded-[32px] bg-white p-10 text-center">
+                <div className="mx-auto h-2 w-40 overflow-hidden rounded-full bg-black/[.06]">
+                  <div className="h-full w-1/3 animate-[trkLoad_1.1s_ease-in-out_infinite] rounded-full bg-[#ff0000]" />
                 </div>
-                <p className="text-red-600 text-3xl font-bold">
-                  Ride not found
+                <p className="mt-5 text-[15px] font-medium text-black/55">
+                  Looking up{" "}
+                  <span className="font-mono font-semibold text-black">
+                    {trackingId}
+                  </span>
+                  …
                 </p>
-                <p className="text-gray-500 mt-3 max-w-sm mx-auto">
-                  Please double-check your tracking ID and try again.
+                <style>{`@keyframes trkLoad { 0% { transform: translateX(-100%) } 100% { transform: translateX(300%) } }`}</style>
+              </div>
+            ) : error ? (
+              <div className="rounded-[32px] bg-white px-6 py-16 text-center">
+                <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-black/[.05]">
+                  <FaSearch className="text-2xl text-black/40" />
+                </div>
+                <p className="mt-6 text-[28px] font-black tracking-tight">
+                  We couldn&apos;t find that delivery
+                  <span className="text-[#ff0000]">.</span>
+                </p>
+                <p className="mx-auto mt-2 max-w-sm text-[15px] text-black/55">
+                  Check the tracking ID and try again.
                 </p>
               </div>
             ) : currentRide ? (
-              <div className="space-y-8">
-                <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden">
-                  {/* Status Header */}
-                  <div className="p-10 border-b bg-gradient-to-br from-gray-50 to-white">
-                    <div className="flex flex-col md:flex-row justify-between gap-8 items-start md:items-center">
-                      <div>
-                        <p className="text-sm font-bold text-gray-400 tracking-widest">
-                          TRACKING ID
-                        </p>
-                        <p className="text-4xl font-black tracking-tighter mt-1">
-                          {currentRide.trackingId}
-                        </p>
-                      </div>
-                      <div
-                        className={`px-10 py-4 rounded-3xl font-bold text-xl flex items-center gap-3 ${statusInfo?.bg} ${statusInfo?.color}`}
-                      >
-                        {statusInfo?.label}
-                      </div>
+              <div className="space-y-4">
+                {/* status card */}
+                <div className="overflow-hidden rounded-[32px] bg-black text-white">
+                  <div className="flex flex-col gap-6 p-7 sm:p-10 md:flex-row md:items-end md:justify-between">
+                    <div>
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-white/45">
+                        Tracking ID
+                      </p>
+                      <p className="mt-2 font-mono text-[32px] font-bold tracking-tight sm:text-[40px]">
+                        {currentRide.trackingId}
+                      </p>
                     </div>
-                  </div>
-
-                  {/* Payment Banner */}
-                  {isRidePaid && (
-                    <div className="bg-amber-50 border-b border-amber-200 px-10 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-amber-100 rounded-2xl flex items-center justify-center text-amber-600">
-                          <FaCreditCard size={22} />
-                        </div>
-                        <div>
-                          <p className="font-semibold text-amber-700">
-                            Payment
-                          </p>
-                          <p className="text-sm text-amber-600">
-                            Complete payment by clicking this button
-                          </p>
-                        </div>
-                      </div>
-                      <motion.button
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.97 }}
-                        onClick={() => setShowPaymentModal(true)}
-                        className="bg-[#ff0000] hover:bg-red-700 text-white px-8 py-3.5 rounded-[64px] font-bold flex items-center gap-2 transition-all"
-                      >
-                        Pay Now • ₦
-                        {(currentRide.totalPrice || 0).toLocaleString()}
-                      </motion.button>
-                    </div>
-                  )}
-
-                  {/* Map Section */}
-                  <div className="relative h-[480px] w-full overflow-hidden border-b bg-[#f8fafc]">
-                    <div className="absolute inset-0 opacity-40">
-                      <svg
-                        width="100%"
-                        height="100%"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <defs>
-                          <pattern
-                            id="grid"
-                            width="50"
-                            height="50"
-                            patternUnits="userSpaceOnUse"
-                          >
-                            <path
-                              d="M 50 0 L 0 0 0 50"
-                              fill="none"
-                              stroke="#e2e8f0"
-                              strokeWidth="1"
-                            />
-                          </pattern>
-                        </defs>
-                        <rect width="100%" height="100%" fill="url(#grid)" />
-                      </svg>
-                    </div>
-                    <svg
-                      className="absolute inset-0 w-full h-full"
-                      viewBox="0 0 800 400"
-                    >
-                      <motion.path
-                        d="M 150 280 Q 280 180 420 260 Q 580 140 680 220"
-                        fill="none"
-                        stroke="#e11d48"
-                        strokeWidth="7"
-                        strokeDasharray="12 8"
-                        initial={{ pathLength: 0 }}
-                        animate={{ pathLength: 1 }}
-                        transition={{ duration: 2.8, ease: "easeOut" }}
+                    <span className="inline-flex items-center gap-2 self-start rounded-full bg-white px-5 py-2.5 text-[15px] font-bold text-black md:self-auto">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{
+                          backgroundColor:
+                            statusInfo?.label === "Delivered"
+                              ? "#22c55e"
+                              : statusInfo?.label === "Cancelled"
+                                ? "#9ca3af"
+                                : "#ff0000",
+                        }}
                       />
-                    </svg>
-
-                    <div className="absolute top-[130px] left-[110px] z-20">
-                      <div className="bg-white border border-gray-200 rounded-2xl px-6 py-4 flex items-center gap-4">
-                        <div className="w-9 h-9 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center">
-                          <FaMapMarkerAlt size={20} />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-gray-400">
-                            PICKUP
-                          </p>
-                          <p className="font-medium text-sm max-w-[200px] line-clamp-1">
-                            {currentRide.pickup?.pickupAddress}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <motion.div
-                      animate={{
-                        x: [130, 320, 480, 620],
-                        y: [260, 160, 230, 110],
-                        rotate: [-12, 8, -15, 10],
-                      }}
-                      transition={{
-                        duration: 9,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      }}
-                      className="absolute z-30"
-                    >
-                      <div className="relative">
-                        <div className="absolute -inset-8 bg-red-500/20 rounded-full animate-ping" />
-                        <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-red-600 to-rose-600 text-white">
-                          <FaBicycle size={42} />
-                        </div>
-                      </div>
-                    </motion.div>
-
-                    <motion.div
-                      animate={{
-                        x: [180, 390, 540, 690],
-                        y: [300, 200, 270, 150],
-                        rotate: [15, -10, 12, -8],
-                      }}
-                      transition={{
-                        duration: 11,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                        delay: 2.5,
-                      }}
-                      className="absolute z-30"
-                    >
-                      <div className="relative">
-                        <div className="absolute -inset-8 bg-amber-500/20 rounded-full animate-ping" />
-                        <div className="relative flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-600 to-orange-600 text-white">
-                          <FaBicycle size={36} />
-                        </div>
-                      </div>
-                    </motion.div>
-
-                    <div className="absolute bottom-20 right-12 z-20">
-                      <div className="bg-white border border-gray-200 rounded-2xl px-6 py-4 flex items-center gap-4">
-                        <div>
-                          <p className="text-xs font-bold text-gray-400">
-                            DROPOFF
-                          </p>
-                          <p className="font-medium text-sm max-w-[200px] line-clamp-1">
-                            {currentRide.deliveryDropoff?.[0]?.deliveryAddress}
-                          </p>
-                        </div>
-                        <div className="w-9 h-9 bg-red-100 text-red-600 rounded-xl flex items-center justify-center">
-                          <FaMapMarkerAlt size={20} />
-                        </div>
-                      </div>
-                    </div>
+                      {statusInfo?.label}
+                    </span>
                   </div>
 
-                  {/* Ride Details */}
-                  <div className="p-10 grid md:grid-cols-2 gap-12 border-b">
-                    <div>
-                      <h3 className="font-bold text-xl mb-6 flex items-center gap-3">
-                        <FaUser className="text-red-600" /> Customer
-                      </h3>
-                      <p className="text-3xl font-semibold capitalize">
-                        {currentRide.customer?.firstName}{" "}
-                        {currentRide.customer?.lastName}
+                  {/* stage track */}
+                  <ol className="grid grid-cols-5 gap-1.5 px-7 pb-8 sm:px-10 sm:pb-10">
+                    {steps.map((step, i) => (
+                      <li key={step.label} className="flex flex-col gap-2.5">
+                        <span className="h-1.5 overflow-hidden rounded-full bg-white/15">
+                          <motion.span
+                            className="block h-full rounded-full bg-[#ff0000]"
+                            initial={{ width: 0 }}
+                            animate={{ width: step.active ? "100%" : 0 }}
+                            transition={{
+                              delay: 0.25 + i * 0.18,
+                              duration: 0.5,
+                            }}
+                          />
+                        </span>
+                        <span
+                          className={`text-[10px] font-semibold leading-tight sm:text-[12px] ${step.active ? "text-white" : "text-white/40"}`}
+                        >
+                          {step.label}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                {/* Payment Banner */}
+                {isRidePaid && (
+                  <div className="flex flex-col items-start justify-between gap-4 rounded-[28px] bg-white p-6 sm:flex-row sm:items-center sm:p-7">
+                    <div className="flex items-center gap-4">
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-[#ff0000]/10 text-[#ff0000]">
+                        <FaCreditCard size={20} />
+                      </span>
+                      <div>
+                        <p className="text-[17px] font-bold">Payment</p>
+                        <p className="text-[14px] text-black/55">
+                          Complete payment by clicking this button
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setShowPaymentModal(true)}
+                      className="rounded-full bg-[#ff0000] px-7 py-3.5 text-[15px] font-bold text-white transition-colors hover:bg-black"
+                    >
+                      Pay now · ₦
+                      {(currentRide.totalPrice || 0).toLocaleString()}
+                    </button>
+                  </div>
+                )}
+
+                {/* route */}
+                <div className="rounded-[28px] bg-white p-6 sm:p-8">
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-black/40">
+                    Route
+                  </p>
+                  <div className="mt-5 flex gap-4">
+                    <div className="flex flex-col items-center pt-1.5">
+                      <span className="h-3.5 w-3.5 rounded-full border-[3px] border-black" />
+                      <span className="my-1 w-px flex-1 border-l-2 border-dotted border-black/20" />
+                      <FaMapMarkerAlt className="text-[#ff0000]" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[12px] font-semibold text-black/45">
+                        Pickup
                       </p>
-                      <p className="text-gray-600 mt-2 text-lg">
-                        {currentRide.customer?.phoneNumber}
+                      <p className="text-[17px] font-semibold">
+                        {currentRide.pickup?.pickupAddress || "—"}
+                      </p>
+                      <div className="my-4 h-px bg-black/[.06]" />
+                      <p className="text-[12px] font-semibold text-black/45">
+                        Drop-off
+                      </p>
+                      <p className="text-[17px] font-semibold">
+                        {currentRide.deliveryDropoff?.[0]?.deliveryAddress ||
+                          "—"}
                       </p>
                     </div>
-                    <div>
-                      <h3 className="font-bold text-xl mb-6 flex items-center gap-3">
-                        <FaBoxOpen className="text-red-600" /> Delivery Details
-                      </h3>
-                      {currentRide.deliveryDropoff?.map(
-                        (drop: any, i: number) => (
-                          <div key={i} className="mb-8 last:mb-0">
-                            <p className="font-medium text-lg">
-                              {drop.deliveryAddress}
-                            </p>
-                            <p className="text-gray-600 mt-1">
-                              {drop.receiverName} • {drop.receiverPhoneNumber}
-                            </p>
-                            {drop.items?.length > 0 && (
-                              <div className="mt-4 flex flex-wrap gap-2">
-                                {drop.items.map((item: any, idx: number) => (
-                                  <span
-                                    key={idx}
-                                    className="inline-flex items-center gap-1 text-xs bg-gray-100 px-4 py-2 rounded-2xl font-medium"
-                                  >
-                                    📦 {item.itemName}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        )
-                      )}
-                    </div>
+                  </div>
+                </div>
+
+                {/* Ride Details */}
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="rounded-[28px] bg-white p-6 sm:p-8">
+                    <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/40">
+                      <FaUser /> Customer
+                    </p>
+                    <p className="mt-4 text-[24px] font-bold capitalize">
+                      {currentRide.customer?.firstName}{" "}
+                      {currentRide.customer?.lastName}
+                    </p>
+                    <p className="mt-1 text-[15px] text-black/55">
+                      {currentRide.customer?.phoneNumber}
+                    </p>
+                  </div>
+                  <div className="rounded-[28px] bg-white p-6 sm:p-8">
+                    <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/40">
+                      <FaBoxOpen /> Delivery details
+                    </p>
+                    {currentRide.deliveryDropoff?.map(
+                      (drop: any, i: number) => (
+                        <div
+                          key={i}
+                          className="mt-4 border-t border-black/[.06] pt-4 first-of-type:border-0 first-of-type:pt-0"
+                        >
+                          <p className="text-[16px] font-semibold">
+                            {drop.deliveryAddress}
+                          </p>
+                          <p className="mt-1 text-[14px] text-black/55">
+                            {drop.receiverName} · {drop.receiverPhoneNumber}
+                          </p>
+                          {drop.items?.length > 0 && (
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                              {drop.items.map((item: any, idx: number) => (
+                                <span
+                                  key={idx}
+                                  className="rounded-full bg-black/[.05] px-3 py-1 text-[12px] font-medium"
+                                >
+                                  {item.itemName}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ),
+                    )}
                   </div>
                 </div>
 
                 {/* Delivery Progress */}
-                <div className="py-14">
-                  <h3 className="font-bold text-2xl mb-10 text-center tracking-tight">
-                    Delivery Progress
-                  </h3>
-                  <div className="space-y-4 max-w-3xl mx-auto">
-                    {steps.map((step, i) => {
-                      const isActive = step.active;
-                      const isOpen = openStep === i;
-                      return (
-                        <div
-                          key={i}
+                <div className="rounded-[28px] bg-white p-3 sm:p-4">
+                  <p className="px-4 pb-2 pt-4 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/40">
+                    Delivery progress
+                  </p>
+                  {steps.map((step, i) => {
+                    const isActive = step.active;
+                    const isOpen = openStep === i;
+                    return (
+                      <div
+                        key={i}
+                        className="border-t border-black/[.06] first-of-type:border-0"
+                      >
+                        <button
+                          type="button"
                           onClick={() => setOpenStep(isOpen ? null : i)}
-                          className={`border rounded-3xl overflow-hidden cursor-pointer transition-all duration-300 ${
-                            isActive
-                              ? "border-black bg-black text-white"
-                              : "border-gray-200 hover:border-gray-300 bg-white"
-                          }`}
+                          aria-expanded={isOpen}
+                          className="flex w-full items-center gap-4 rounded-[20px] px-4 py-4 text-left transition-colors hover:bg-black/[.03]"
                         >
-                          <div className="px-8 py-6 flex items-center gap-5">
-                            <div
-                              className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 transition-all ${
-                                isActive
-                                  ? "bg-white text-black"
-                                  : "bg-gray-100 text-gray-400"
-                              }`}
-                            >
-                              <step.icon size={26} />
-                            </div>
-                            <div className="flex-1">
-                              <p
-                                className={`font-bold text-lg ${
-                                  isActive ? "text-white" : "text-gray-800"
-                                }`}
-                              >
-                                {step.label}
-                              </p>
-                            </div>
-                            <ChevronDown
-                              className={`w-5 h-5 transition-transform ${
-                                isOpen ? "rotate-180" : ""
-                              }`}
-                            />
-                          </div>
-                          {isOpen && (
-                            <div className="px-8 pb-8 text-[15px] leading-relaxed text-[#666]">
-                              {step.label === "Order Confirmed" &&
-                                "Your order has been received and is being prepared for pickup."}
-                              {step.label === "Rider Assigned" &&
-                                "A rider has accepted your order and is heading to the pickup point."}
-                              {step.label === "Awaiting Rider" &&
-                                "We are looking for an available rider near your pickup location."}
-                              {step.label === "Ride Started" &&
-                                "The rider has started the journey with your package."}
-                              {step.label === "Delivered" &&
-                                "Your package has been successfully delivered. Thank you for choosing Pickars!"}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                          <span
+                            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${isActive ? "bg-black text-white" : "bg-black/[.05] text-black/35"}`}
+                          >
+                            {isActive ? (
+                              <FaCheck size={14} />
+                            ) : (
+                              <step.icon size={16} />
+                            )}
+                          </span>
+                          <span
+                            className={`flex-1 text-[16px] font-bold ${isActive ? "" : "text-black/45"}`}
+                          >
+                            {step.label}
+                          </span>
+                          <ChevronDown
+                            className={`h-5 w-5 text-black/40 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                          />
+                        </button>
+                        {isOpen && (
+                          <p className="px-4 pb-5 pl-[72px] text-[14px] leading-relaxed text-black/55">
+                            {step.label === "Order Confirmed" &&
+                              "Your order has been received and is being prepared for pickup."}
+                            {step.label === "Rider Assigned" &&
+                              "A rider has accepted your order and is heading to the pickup point."}
+                            {step.label === "Awaiting Rider" &&
+                              "We are looking for an available rider near your pickup location."}
+                            {step.label === "Ride Started" &&
+                              "The rider has started the journey with your package."}
+                            {step.label === "Delivered" &&
+                              "Your package has been successfully delivered. Thank you for choosing Pickars!"}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
 
                 {/* Payment Receipt */}
@@ -584,124 +609,82 @@ const TrackingPage = () => {
                   <motion.div
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white rounded-3xl border border-gray-100 overflow-hidden"
+                    className="rounded-[28px] bg-white p-6 sm:p-10"
                   >
-                    <div className="p-10">
-                      <div className="flex justify-between items-start mb-10">
-                        <div>
-                          <h2 className="text-3xl font-black tracking-tight">
-                            Payment Receipt
-                          </h2>
-                          <p className="text-gray-500 mt-1">
-                            Official transaction record
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="px-6 py-3 mb-12 bg-emerald-100 text-emerald-700 rounded-2xl font-bold flex items-center gap-2">
-                        <FaCheck /> PAID SUCCESSFULLY
-                      </div>
-
-                      <div className="text-center mb-12">
-                        <p className="text-gray-500 text-sm uppercase tracking-widest">
-                          Total Amount Paid
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-black/40">
+                          Payment receipt
                         </p>
-                        <div className="flex items-baseline justify-center mt-3">
-                          <span className="text-4xl font-bold text-red-600">
+                        <p className="mt-3 flex items-baseline gap-1">
+                          <span className="text-[24px] font-bold text-[#ff0000]">
                             ₦
                           </span>
-                          <span className="text-7xl font-black tracking-tighter ml-1">
+                          <span className="text-[48px] font-black tracking-tight sm:text-[56px]">
                             {(
                               currentRide.discountedPrice ||
                               currentRide.totalPrice ||
                               0
                             ).toLocaleString()}
                           </span>
-                        </div>
+                        </p>
                       </div>
-
-                      <div className="h-px bg-gray-200 my-8" />
-
-                      <div className="grid md:grid-cols-2 gap-10">
-                        <div>
-                          <p className="uppercase text-xs tracking-widest text-gray-400 mb-5">
-                            TRANSACTION DETAILS
-                          </p>
-                          <div className="space-y-6">
-                            <div className="flex gap-4">
-                              <FaCalendarAlt className="text-2xl text-gray-400 mt-1" />
-                              <div>
-                                <p className="text-sm text-gray-500">
-                                  Date &amp; Time
-                                </p>
-                                <p className="font-medium">
-                                  {formatDate(currentRide.paid?.timestamp)}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="flex gap-4">
-                              <FaCheckCircle className="text-2xl text-gray-400 mt-1" />
-                              <div>
-                                <p className="text-sm text-gray-500">
-                                  Reference
-                                </p>
-                                <p className="font-medium font-mono">
-                                  {currentRide.paid?.details?.reference ||
-                                    reference}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="flex gap-4">
-                              <FaCreditCard className="text-2xl text-gray-400 mt-1" />
-                              <div>
-                                <p className="text-sm text-gray-500">
-                                  Payment Method
-                                </p>
-                                <p className="font-medium">Card via Paystack</p>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div>
-                          <p className="uppercase text-xs tracking-widest text-gray-400 mb-5">
-                            CUSTOMER INFORMATION
-                          </p>
-                          <div className="space-y-6">
-                            <div className="flex gap-4">
-                              <FaUser className="text-2xl text-gray-400 mt-1" />
-                              <div>
-                                <p className="text-sm text-gray-500">
-                                  Billed To
-                                </p>
-                                <p className="font-medium">
-                                  {currentRide.customer?.firstName}{" "}
-                                  {currentRide.customer?.lastName}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="flex gap-4">
-                              <FaMapMarkerAlt className="text-2xl text-gray-400 mt-1" />
-                              <div>
-                                <p className="text-sm text-gray-500">
-                                  Tracking ID
-                                </p>
-                                <p className="font-medium">
-                                  {currentRide.trackingId}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="text-center text-sm text-gray-400 mt-12 pt-8 border-t">
-                        This is a computer-generated receipt. No signature
-                        required.
-                        <br />
-                        Thank you for choosing Pickars!
-                      </div>
+                      <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-[13px] font-bold text-emerald-700">
+                        <FaCheck /> Paid
+                      </span>
                     </div>
+
+                    <dl className="mt-8 grid gap-x-10 gap-y-5 border-t border-black/[.06] pt-8 sm:grid-cols-2">
+                      {[
+                        {
+                          Icon: FaCalendarAlt,
+                          k: "Date & time",
+                          v: formatDate(currentRide.paid?.timestamp),
+                          mono: false,
+                        },
+                        {
+                          Icon: FaCheckCircle,
+                          k: "Reference",
+                          v: currentRide.paid?.details?.reference || reference,
+                          mono: true,
+                        },
+                        {
+                          Icon: FaCreditCard,
+                          k: "Payment method",
+                          v: "Card via Paystack",
+                          mono: false,
+                        },
+                        {
+                          Icon: FaUser,
+                          k: "Billed to",
+                          v: `${currentRide.customer?.firstName ?? ""} ${currentRide.customer?.lastName ?? ""}`,
+                          mono: false,
+                        },
+                        {
+                          Icon: FaMapMarkerAlt,
+                          k: "Tracking ID",
+                          v: currentRide.trackingId,
+                          mono: true,
+                        },
+                      ].map(({ Icon, k, v, mono }) => (
+                        <div key={k} className="flex gap-3">
+                          <Icon className="mt-1 text-black/30" />
+                          <div>
+                            <dt className="text-[13px] text-black/45">{k}</dt>
+                            <dd
+                              className={`text-[15px] font-semibold ${mono ? "font-mono" : ""}`}
+                            >
+                              {v}
+                            </dd>
+                          </div>
+                        </div>
+                      ))}
+                    </dl>
+
+                    <p className="mt-8 border-t border-black/[.06] pt-6 text-center text-[13px] text-black/40">
+                      This is a computer-generated receipt. No signature
+                      required. Thank you for choosing Pickars!
+                    </p>
                   </motion.div>
                 )}
               </div>

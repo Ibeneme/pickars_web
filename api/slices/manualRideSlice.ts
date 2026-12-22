@@ -138,7 +138,10 @@ const manualRideSlice = createSlice({
             .addCase(getAllManualRides.fulfilled, (state, action) => { state.allRides = action.payload.data; state.rideCount = action.payload.count; })
 
             // Get By ID / Phone
-            .addCase(getManualRide.fulfilled, (state, action) => { state.currentRide = action.payload; })
+            // tracking lookup: show a spinner, clear the last result, and surface "not found"
+            .addCase(getManualRide.pending, (state) => { state.loading = true; state.error = null; state.currentRide = null; })
+            .addCase(getManualRide.fulfilled, (state, action) => { state.loading = false; state.currentRide = action.payload; })
+            .addCase(getManualRide.rejected, (state, action) => { state.loading = false; state.error = (action.payload as string) || "Ride not found"; })
             .addCase(getRidesByCustomerPhone.fulfilled, (state, action) => { state.allRides = action.payload.data; state.rideCount = action.payload.count; })
 
             // Delete Ride

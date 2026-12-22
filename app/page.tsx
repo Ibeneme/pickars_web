@@ -23,7 +23,7 @@ import TownMarquee from "@/components/landing-page/home-sections/sub-sections/ci
 import WhyPickars from "@/components/landing-page/home-sections/why-pickars";
 import FeatureSlider from "@/components/landing-page/home-sections/featureslider";
 import PickarsVendors from "@/components/landing-page/home-sections/vendors";
-import AppDemos, { AppOverview } from "@/components/landing-page/home-sections/app-demos";
+import AppDemos from "@/components/landing-page/home-sections/app-demos";
 
 const TITLE = "Pickars: Your doorstep deliveries, redefined";
 const DESCRIPTION =
@@ -64,7 +64,6 @@ export default function HomePage() {
       <div className="w-full max-w-full overflow-x-clip">
         <RiderPage />
 
-        <AppOverview />
         <AppDemos />
         <HomeWithMapSection />
         <div style={{ marginTop: -120 }}>

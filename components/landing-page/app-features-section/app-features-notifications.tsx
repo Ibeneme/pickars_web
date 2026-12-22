@@ -1,109 +1,194 @@
 "use client";
 
-import React, { useRef } from "react";
+/**
+ * App Features: notifications. A stack of Pickars push notifications slides
+ * in one by one (assigned, picked up, rider close, delivered) and loops,
+ * beside the photo of the notifications on a phone.
+ */
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useScroll, useTransform, type Variants } from "framer-motion";
+import { AnimatePresence, motion, useInView } from "framer-motion";
+import { Bell, MessageCircle, Link2 } from "lucide-react";
 import notificationsMockup from "@/assets/landing-page-images/app-mockups/phone_g.svg";
+import logo from "@/public/logo.svg";
+
+const RED = "#ff0000";
+const ease = [0.2, 0.8, 0.2, 1] as const;
+const rise = (delay = 0) => ({
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.7, delay, ease },
+});
+
+const NOTES = [
+  {
+    title: "Rider assigned",
+    body: "Chinedu O. (RSH-482-KP) is heading to your pickup.",
+  },
+  {
+    title: "Package picked up",
+    body: "Your package left 12 Aba Road, GRA Phase 2.",
+  },
+  {
+    title: "Your rider is close",
+    body: "Chinedu O. is almost at Trans Amadi.",
+  },
+  {
+    title: "Delivered",
+    body: "PK-4C21B8 was delivered. Tap to rate your rider.",
+  },
+];
+// how updates reach you: in-app push, WhatsApp status messages, a live link to share
+const CHANNELS = [
+  {
+    Icon: Bell,
+    title: "Push alerts",
+    text: "Every stage, on your lock screen.",
+  },
+  {
+    Icon: MessageCircle,
+    title: "WhatsApp updates",
+    text: "Status messages as your trip moves.",
+  },
+  {
+    Icon: Link2,
+    title: "Share a live link",
+    text: "Let the receiver follow along too.",
+  },
+];
+const STEP_MS = 2200;
+const SHOW = 3; // how many notifications are visible at once
+const AGO = ["now", "2m ago", "6m ago"]; // newest first
 
 export default function AppFeaturesNotifications() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"],
-  });
+  const stackRef = useRef<HTMLDivElement>(null);
+  const seen = useInView(stackRef, { once: true, margin: "-100px" });
+  const [count, setCount] = useState(0); // notifications delivered so far
 
-  const mockupY = useTransform(scrollYProgress, [0, 1], ["-5%", "5%"]);
+  // add one notification every few seconds; after the last, pause and start over
+  useEffect(() => {
+    if (!seen) return;
+    const done = count >= NOTES.length;
+    const t = setTimeout(
+      () => setCount(done ? 0 : count + 1),
+      done ? STEP_MS * 2 : count === 0 ? 400 : STEP_MS,
+    );
+    return () => clearTimeout(t);
+  }, [seen, count]);
 
-  const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.12,
-      },
-    },
-  };
-
-  const itemVariants: Variants = {
-    hidden: { y: 18, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring",
-        stiffness: 110,
-        damping: 18,
-      },
-    },
-  };
+  // newest on top
+  const visible = NOTES.slice(0, count)
+    .map((n, i) => ({ ...n, i }))
+    .reverse()
+    .slice(0, SHOW);
 
   return (
-    <section
-      ref={containerRef}
-      className="relative isolate overflow-hidden bg-[#fff] my-[220px] font-['Lufga'] text-gray-900"
-    >
-      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          className="mx-auto overflow-hidden p-4 sm:p-8"
-        >
-          <div className="mx-auto flex w-full max-w-4xl flex-col items-center text-center">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
-              animate={{ opacity: 1, scale: 1, rotate: -2 }}
-              whileHover={{ scale: 1.08, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 200, damping: 15 }}
-              className="mb-6 sm:mb-10 px-5 sm:px-6 py-2 max-w-[210px] sm:py-2.5 bg-[#ff0000] text-white font-black text-[11px] sm:text-xs md:text-sm uppercase tracking-widest cursor-default select-none"
-              style={{
-                maskImage:
-                  "radial-gradient(circle 5px at calc(100% - 2.5px) 50%, #0000 99%, #000 100%)",
-                WebkitMaskImage:
-                  "conic-gradient(from -45deg at 50% 50%, #000 0 90deg, #0000 0) 0 0/10px 10px repeat",
-              }}
-            >
-              SMART ALERTS
-            </motion.div>
+    <section className="relative bg-white py-24 font-['Lufga'] text-[#111] md:py-32">
+      <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+        <div>
+          <motion.p
+            {...rise()}
+            className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/45"
+          >
+            <span className="h-px w-8 bg-black/30" /> Smart alerts
+          </motion.p>
+          <motion.h2
+            {...rise(0.08)}
+            className="mt-5 text-[48px] font-black leading-[0.95] tracking-tight sm:text-7xl lg:text-[80px]"
+          >
+            Never lose an update<span style={{ color: RED }}>.</span>
+          </motion.h2>
+          <motion.p
+            {...rise(0.16)}
+            className="mt-5 max-w-md text-[16px] leading-relaxed text-black/60"
+          >
+            Real-time push notifications keep you informed at every step, from
+            the moment a rider accepts to the second your package is handed
+            over.
+          </motion.p>
 
-            <motion.h3
-              variants={itemVariants}
-              className="mb-5 text-4xl font-black leading-[1.05] tracking-tight text-gray-900 sm:text-6xl md:text-6xl lg:text-6xl"
-            >
-              Prompt Notifications, you{" "}
-              <span className="text-[#FF0000]">never lose</span> an update.
-            </motion.h3>
-
-            <motion.p
-              variants={itemVariants}
-              className="mb-9 max-w-xl text-[16px] font-medium leading-relaxed text-gray-600 sm:text-[19px]"
-            >
-              Stay steps ahead with intelligent, real-time push notifications
-              designed to keep you completely informed on every shipment status
-              change instantly.
-            </motion.p>
+          {/* live notification stack */}
+          <div
+            ref={stackRef}
+            className="relative mt-10 h-[268px] max-w-md"
+            aria-live="polite"
+          >
+            <AnimatePresence initial={false}>
+              {visible.map((n, pos) => (
+                <motion.div
+                  key={`${n.i}-${n.title}`}
+                  layout
+                  initial={{ opacity: 0, y: -24, scale: 0.96 }}
+                  animate={{
+                    opacity: pos === SHOW - 1 ? 0.55 : 1,
+                    y: pos * 88,
+                    scale: 1 - pos * 0.03,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    scale: 0.94,
+                    transition: { duration: 0.25 },
+                  }}
+                  transition={{ duration: 0.5, ease }}
+                  className="absolute inset-x-0 top-0 flex items-center gap-3 rounded-[22px] bg-[#f4f4f4] p-3.5"
+                  style={{ zIndex: SHOW - pos, transformOrigin: "top center" }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={logo.src || logo}
+                    alt=""
+                    className="h-11 w-11 shrink-0 rounded-[12px]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-black/45">
+                        Pickars
+                      </p>
+                      <p className="text-[11px] text-black/40">{AGO[pos]}</p>
+                    </div>
+                    <p className="text-[15px] font-bold leading-tight">
+                      {n.title}
+                    </p>
+                    <p className="truncate text-[13px] text-black/55">
+                      {n.body}
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            viewport={{ once: true, margin: "-100px" }}
-            className="relative mx-auto w-full overflow-hidden rounded-[32px] sm:rounded-[40px]"
+          {/* channels */}
+          <motion.ul
+            {...rise(0.2)}
+            className="mt-10 grid max-w-lg gap-5 border-t border-black/[.08] pt-8 sm:grid-cols-3"
           >
-            <motion.div
-              style={{ y: mockupY }}
-              className="relative h-[350px] w-full sm:h-[500px] lg:h-[650px]"
-            >
-              <Image
-                src={notificationsMockup}
-                alt="Pickars App Smart Notifications Preview"
-                fill
-                className="object-cover"
-              />
-            </motion.div>
-          </motion.div>
+            {CHANNELS.map(({ Icon, title, text }) => (
+              <li key={title}>
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-black text-white">
+                  <Icon size={17} />
+                </span>
+                <p className="mt-3 text-[15px] font-bold">{title}</p>
+                <p className="mt-1 text-[13px] leading-snug text-black/55">
+                  {text}
+                </p>
+              </li>
+            ))}
+          </motion.ul>
+        </div>
+
+        <motion.div
+          {...rise(0.12)}
+          className="relative min-h-[460px] overflow-hidden rounded-[32px] bg-[#f4f4f4] lg:min-h-[640px]"
+        >
+          <Image
+            src={notificationsMockup}
+            alt="Pickars delivery notifications on a phone's lock screen"
+            fill
+            sizes="(min-width: 1024px) 620px, 100vw"
+            className="object-cover"
+          />
         </motion.div>
       </div>
     </section>
