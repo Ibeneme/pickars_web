@@ -103,14 +103,8 @@ export default function HowItWorks() {
         <div className="mx-auto max-w-3xl text-center">
           <motion.p
             {...rise()}
-            className="inline-flex items-center gap-2 rounded-full bg-[#14133b] py-1.5 pl-1.5 pr-4 text-[12px] font-bold uppercase tracking-[0.16em] text-white"
+            className="inline-flex items-center gap-2 rounded-full bg-[#14133b] px-4 py-2 text-[12px] font-bold uppercase tracking-[0.16em] text-white"
           >
-            <span
-              className="rounded-full px-2.5 py-1 text-[11px]"
-              style={{ backgroundColor: RED }}
-            >
-              3 steps
-            </span>
             How it works
           </motion.p>
           <motion.h2
