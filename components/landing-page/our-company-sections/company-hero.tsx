@@ -24,19 +24,27 @@ export const CompanyHero: React.FC = () => {
   };
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#fff] pt-36 pb-0 font-['Lufga'] text-gray-900 md:pt-48 md:pb-0 mx-auto flex flex-col items-center justify-center text-center">
-      <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center gap-12 px-4 sm:px-6 lg:gap-16">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="flex w-full flex-col items-center text-center"
-        >
+    <section className="relative isolate bg-white px-4 pb-6 pt-28 font-['Lufga'] text-[#111] sm:px-6 md:pt-36 lg:px-8">
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-80px" }}
+        className="mx-auto grid max-w-6xl items-end gap-8 md:grid-cols-[1.3fr_1fr] md:gap-12"
+      >
+        <div>
+          <motion.p
+            variants={itemVariants}
+            className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/45"
+          >
+            <span className="h-px w-8 bg-black/30" /> About Pickars
+          </motion.p>
           <motion.h1
             variants={itemVariants}
-            className="mb-5 text-4xl font-black leading-[1.05] tracking-tight text-gray-900 sm:text-6xl md:text-7xl lg:text-6xl"
+            className="mt-5 text-[48px] font-black leading-[0.95] tracking-tight sm:text-7xl lg:text-[84px]"
           >
-            Get your goods{" "}
+            Get your goods
+            <br />
             <span className="whitespace-nowrap">
               <span
                 className="inline-block -rotate-3 rounded-[0.22em] px-[0.2em] pb-[0.08em] text-white"
@@ -44,20 +52,22 @@ export const CompanyHero: React.FC = () => {
               >
                 going
               </span>
-              <span className="text-[#FF0000]">.</span>
+              <span className="text-[#ff0000]">.</span>
             </span>
           </motion.h1>
-          <motion.p
-            variants={itemVariants}
-            className="mb-9 max-w-xl text-[16px] sm:text-[19px] font-medium leading-relaxed text-gray-600"
-          >
+        </div>
+        <motion.div
+          variants={itemVariants}
+          className="flex flex-col items-start gap-6 md:pb-3"
+        >
+          <p className="max-w-md text-[17px] leading-relaxed text-black/60">
             Built for the hustle of Garden City. Pickars eliminates the friction
             of traditional logistics, empowering vendors, creators, and everyday
             senders with instant, dependable doorstep dispatch.
-          </motion.p>
-          <DownloadButtons />
+          </p>
+          <DownloadButtons isHalf alignLeft />
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 };

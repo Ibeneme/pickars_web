@@ -22,7 +22,13 @@ const NAV_ITEMS = [
 
 export function AppleIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 14 17" fill="currentColor" aria-hidden>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 14 17"
+      fill="currentColor"
+      aria-hidden
+    >
       <path d="M11.6 9c0-2 1.7-3 1.8-3.1-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.8-2.8-.7C2.9 4.3 1.6 5.1.9 6.4c-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.5 2.2 2.6 2.1 1-.1 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.6 1.1 0 1.8-1 2.5-2.1.8-1.2 1.1-2.3 1.1-2.4 0 0-2-.8-2-3.4ZM9.6 3c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.6-1.1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2Z" />
     </svg>
   );
@@ -30,7 +36,13 @@ export function AppleIcon({ size = 16 }: { size?: number }) {
 
 export function PlayIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 14 15" fill="currentColor" aria-hidden>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 14 15"
+      fill="currentColor"
+      aria-hidden
+    >
       <path d="M.6.3C.4.5.3.8.3 1.2v12.6c0 .4.1.7.3.9l7-7.2L.6.3Zm7.7 7.9 2.2 2.3-8.9 5c-.4.2-.8.2-1.1 0l7.8-7.3Zm0-1.4L.5.3C.8.1 1.2.1 1.6.3l8.9 5-2.2 1.5Zm2.9-1 2.4 1.4c.6.4.6 1.2 0 1.6l-2.4 1.4-2.4-2.2 2.4-2.2Z" />
     </svg>
   );
@@ -46,34 +58,18 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [storesOpen, setStoresOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
-  const [hidden, setHidden] = useState(false);
-  // true while the hero is on screen: the original separate white pills
-  const [onHero, setOnHero] = useState(true);
+  // the navbar always keeps its top-of-page look (separate white pills) and
+  // never hides while scrolling, on every page
+  const hidden = false;
+  const onHero = true;
   const storesRef = useRef<HTMLDivElement>(null);
-
-  // hide while scrolling down, come back on scroll up; tighten after the top
-  useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const hero = y < window.innerHeight * 0.75;
-      setOnHero(hero);
-      if (hero) setStoresOpen(false);
-      if (Math.abs(y - last) > 6) {
-        setHidden(!hero && y > last);
-        last = y;
-      }
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // stores dropdown: close on outside click or Escape
   useEffect(() => {
     if (!storesOpen) return;
     const onDown = (e: MouseEvent) => {
-      if (storesRef.current && !storesRef.current.contains(e.target as Node)) setStoresOpen(false);
+      if (storesRef.current && !storesRef.current.contains(e.target as Node))
+        setStoresOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setStoresOpen(false);
@@ -125,7 +121,9 @@ const Navbar = () => {
               priority
               className="h-8 w-auto rounded-full transition-transform duration-700 group-hover:rotate-[360deg]"
             />
-            <span className="text-[19px] font-bold tracking-tighter text-[#121212]">Pickars</span>
+            <span className="text-[19px] font-bold tracking-tighter text-[#121212]">
+              Pickars
+            </span>
           </Link>
 
           {/* links */}
@@ -136,7 +134,11 @@ const Navbar = () => {
             {NAV_ITEMS.map(({ name, path }) => {
               const active = pathname === path;
               return (
-                <li key={name} className="relative" onMouseEnter={() => setHovered(name)}>
+                <li
+                  key={name}
+                  className="relative"
+                  onMouseEnter={() => setHovered(name)}
+                >
                   <Link
                     href={path}
                     aria-current={active ? "page" : undefined}
@@ -150,7 +152,11 @@ const Navbar = () => {
                     <motion.span
                       layoutId="navHover"
                       className="absolute inset-0 rounded-full bg-black/[.05]"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 34,
+                      }}
                     />
                   )}
                   {active && (
@@ -158,7 +164,11 @@ const Navbar = () => {
                       layoutId="navPill"
                       className="absolute inset-0 rounded-full"
                       style={{ backgroundColor: RED }}
-                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 300,
+                        damping: 30,
+                      }}
                     />
                   )}
                 </li>
@@ -174,7 +184,10 @@ const Navbar = () => {
                 <DownloadButtons isHalf={true} />
               </div>
             )}
-            <div ref={storesRef} className={`relative ${onHero ? "hidden" : "hidden sm:block"}`}>
+            <div
+              ref={storesRef}
+              className={`relative ${onHero ? "hidden" : "hidden sm:block"}`}
+            >
               <button
                 type="button"
                 aria-expanded={storesOpen}
@@ -183,7 +196,10 @@ const Navbar = () => {
                 className="flex h-[46px] items-center gap-2 rounded-full bg-[#121212] pl-5 pr-4 text-[14px] font-semibold text-white transition-colors hover:bg-black"
               >
                 Get the app
-                <ChevronDown size={16} className={`transition-transform duration-300 ${storesOpen ? "rotate-180" : ""}`} />
+                <ChevronDown
+                  size={16}
+                  className={`transition-transform duration-300 ${storesOpen ? "rotate-180" : ""}`}
+                />
               </button>
               <AnimatePresence>
                 {storesOpen && (
@@ -209,8 +225,12 @@ const Navbar = () => {
                           <Icon size={16} />
                         </span>
                         <span className="flex-1">
-                          <span className="block text-[11px] text-black/50">{sub}</span>
-                          <span className="block text-[14px] font-bold">{name}</span>
+                          <span className="block text-[11px] text-black/50">
+                            {sub}
+                          </span>
+                          <span className="block text-[14px] font-bold">
+                            {name}
+                          </span>
                         </span>
                         <ArrowUpRight
                           size={16}
@@ -259,61 +279,60 @@ const Navbar = () => {
           </div>
         </div>
 
-      {/* Mobile Drawer */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ opacity: 0, scale: 0.95, y: -20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -20 }}
-            className="absolute left-6 right-6 top-24 z-[-1] overflow-hidden rounded-[40px] bg-white/95 p-6 py-10 backdrop-blur-3xl md:hidden"
-          >
-            <div className="flex flex-col gap-6">
-              {NAV_ITEMS.map(({ name, path }, i) => {
-                const isActive = pathname === path;
+        {/* Mobile Drawer */}
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              id="mobile-menu"
+              initial={{ opacity: 0, scale: 0.95, y: -20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: -20 }}
+              className="absolute left-6 right-6 top-24 z-[-1] overflow-hidden rounded-[40px] bg-white/95 p-6 py-10 backdrop-blur-3xl md:hidden"
+            >
+              <div className="flex flex-col gap-6">
+                {NAV_ITEMS.map(({ name, path }, i) => {
+                  const isActive = pathname === path;
 
-                return (
-                  <motion.div
-                    key={name}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.05 }}
-                  >
-                    <Link
-                      href={path}
-                      aria-current={isActive ? "page" : undefined}
-                      onClick={() => setMenuOpen(false)}
-                      className={`flex items-center justify-between text-3xl font-black tracking-tighter ${
-                        isActive ? "text-[#FF0000]" : "text-[#121212]"
-                      }`}
+                  return (
+                    <motion.div
+                      key={name}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.05 }}
                     >
-                      <div className="flex items-center gap-3">{name}</div>
-                      <ArrowRight
-                        className={
-                          isActive ? "text-[#FF0000]" : "text-gray-400"
-                        }
-                        size={24}
-                      />
-                    </Link>
-                  </motion.div>
-                );
-              })}
+                      <Link
+                        href={path}
+                        aria-current={isActive ? "page" : undefined}
+                        onClick={() => setMenuOpen(false)}
+                        className={`flex items-center justify-between text-3xl font-black tracking-tighter ${
+                          isActive ? "text-[#FF0000]" : "text-[#121212]"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">{name}</div>
+                        <ArrowRight
+                          className={
+                            isActive ? "text-[#FF0000]" : "text-gray-400"
+                          }
+                          size={24}
+                        />
+                      </Link>
+                    </motion.div>
+                  );
+                })}
 
-              <div className="mt-2 mb-[-20px] flex flex-col gap-2 border-t border-gray-100 pt-4">
-                <p className="text-xs font-bold uppercase tracking-widest text-gray-400">
-                  Get Pickars on your device
-                </p>
-                <div>
-                  <DownloadButtons alignLeft={true} />
+                <div className="mt-2 mb-[-20px] flex flex-col gap-2 border-t border-gray-100 pt-4">
+                  <p className="text-xs font-bold uppercase tracking-widest text-gray-400">
+                    Get Pickars on your device
+                  </p>
+                  <div>
+                    <DownloadButtons alignLeft={true} />
+                  </div>
                 </div>
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </motion.nav>
-
     </>
   );
 };

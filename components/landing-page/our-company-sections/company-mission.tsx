@@ -3,10 +3,10 @@
 
 import React from "react";
 import Image from "next/image";
+import { MapPinned, PackageCheck, ShieldCheck } from "lucide-react";
 import { motion, type Variants } from "framer-motion";
 import phoneInPocket from "@/assets/landing-page-images/phone-in-pocket.svg";
 import photo from "@/assets/landing-page-images/home-hero.svg";
-import DownloadButtons from "@/components/atoms/buttons/DownloadButtons";
 
 const fadeUpVariant: Variants = {
   hidden: { opacity: 0, y: 40 },
@@ -30,19 +30,35 @@ export const CompanyMission: React.FC = () => {
   return (
     <section className="py-16 sm:py-20 md:py-24 bg-[#fff]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6 md:space-y-8">
-        {/* Top Grid: Mission Content & First Image */}
-        <div className="grid md:grid-cols-2 gap-6 md:gap-8 items-center">
-          {/* Left Column: Mission Content */}
+        {/* Why we built Pickars: phone photo + problem / answer cards */}
+        <div className="grid gap-4 md:gap-5 lg:grid-cols-12">
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}
-            variants={fadeUpVariant}
-            className="relative bg-black rounded-[32px] sm:rounded-[40px] p-4 sm:p-6 md:p-8 flex flex-col justify-between overflow-hidden min-h-[500px] sm:min-h-[580px]"
+            variants={scaleInVariant}
+            className="relative min-h-[420px] overflow-hidden rounded-[32px] sm:rounded-[40px] lg:col-span-5 lg:min-h-[620px]"
           >
-            <div className="my-6">
-              <h2 className="text-4xl sm:text-5xl md:text-6xl font-black text-white tracking-tight leading-[1.08]">
-                Why we built{" "}
+            <Image
+              src={phoneInPocket}
+              alt="A Pickars customer checking a delivery on their phone"
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 40vw"
+            />
+          </motion.div>
+
+          <div className="flex flex-col gap-4 md:gap-5 lg:col-span-7">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+              variants={fadeUpVariant}
+              className="rounded-[32px] bg-white px-2 pb-2 pt-4 sm:rounded-[40px]"
+            >
+              <h2 className="font-['Lufga'] text-[44px] font-black leading-[0.95] tracking-tight text-[#111] sm:text-6xl">
+                Why we built
+                <br />
                 <span className="whitespace-nowrap">
                   <span
                     className="inline-block -rotate-3 rounded-[0.22em] px-[0.2em] pb-[0.08em] text-white"
@@ -53,38 +69,77 @@ export const CompanyMission: React.FC = () => {
                   <span className="text-[#ff0000]">.</span>
                 </span>
               </h2>
-              <p className="mt-5 text-base sm:text-lg font-normal leading-relaxed text-zinc-300">
-                We started Pickars out of a simple frustration: sending items
-                across Port Harcourt shouldn&apos;t require countless phone
-                calls, unreliable dispatchers, or endless tracking anxiety.
-              </p>
-              <p className="mt-4 text-base sm:text-lg font-normal leading-relaxed text-zinc-300">
-                Today, we back your business and personal deliveries with
-                state-of-the-art route tracking, elite vetted riders, and
-                absolute accountability from pickup to doorstep.
-              </p>
-            </div>
+            </motion.div>
 
-            {/* App Download Buttons */}
-            <DownloadButtons dark alignLeft />
-          </motion.div>
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+              variants={fadeUpVariant}
+              className="flex-1 rounded-[32px] bg-[#f4f4f6] p-7 font-['Lufga'] sm:rounded-[40px] sm:p-9"
+            >
+              <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-black/40">
+                The problem
+              </p>
+              <p className="mt-3 text-[18px] leading-relaxed text-[#111] sm:text-[20px]">
+                Sending items across Port Harcourt shouldn&apos;t require
+                countless phone calls, unreliable dispatchers, or endless
+                tracking anxiety.
+              </p>
+            </motion.div>
 
-          {/* Right Column: First Image */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={scaleInVariant}
-            className="relative overflow-hidden rounded-[32px] sm:rounded-[40px] min-h-[500px] sm:min-h-[580px] h-full"
-          >
-            <Image
-              src={phoneInPocket}
-              alt="Delivery rider navigating city"
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 50vw"
-            />
-          </motion.div>
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+              variants={fadeUpVariant}
+              className="flex-1 rounded-[32px] bg-black p-7 font-['Lufga'] text-white sm:rounded-[40px] sm:p-9"
+            >
+              <p
+                className="text-[12px] font-bold uppercase tracking-[0.18em]"
+                style={{ color: "#ff0000" }}
+              >
+                How we fix it
+              </p>
+              <p className="mt-3 text-[20px] font-semibold leading-snug text-white sm:text-[24px]">
+                One app to book a rider, watch every turn on a live map, and
+                know exactly who&apos;s carrying your package, right up to your
+                door.
+              </p>
+              <ul className="mt-7 grid gap-3 sm:grid-cols-3">
+                {[
+                  {
+                    Icon: MapPinned,
+                    title: "Live map",
+                    text: "See your rider move in real time",
+                  },
+                  {
+                    Icon: ShieldCheck,
+                    title: "Vetted riders",
+                    text: "Every rider is verified by us",
+                  },
+                  {
+                    Icon: PackageCheck,
+                    title: "Door to door",
+                    text: "Handed over at the door, not the gate",
+                  },
+                ].map(({ Icon, title, text }) => (
+                  <li key={title} className="rounded-[20px] bg-white/[.07] p-4">
+                    <span
+                      className="grid h-9 w-9 place-items-center rounded-[12px]"
+                      style={{ backgroundColor: "#ff0000" }}
+                    >
+                      <Icon size={18} strokeWidth={2.2} />
+                    </span>
+                    <p className="mt-3 text-[15px] font-bold">{title}</p>
+                    <p className="mt-0.5 text-[13px] leading-snug text-white/55">
+                      {text}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </div>
         </div>
 
         {/* Bottom Banner Image */}
