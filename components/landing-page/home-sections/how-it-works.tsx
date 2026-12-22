@@ -57,118 +57,6 @@ const STEPS = [
 const TICKET =
   "radial-gradient(circle 11px at 50% 0, #0000 98%, #000) top / 44px 51% repeat-x, radial-gradient(circle 11px at 50% 100%, #0000 98%, #000) bottom / 44px 51% repeat-x";
 
-// small app-style previews, one per step
-function BookPreview() {
-  return (
-    <div className="rounded-[18px] bg-white p-3.5 text-[12px]">
-      <div className="flex items-center gap-2.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#111]" />
-        <span className="font-semibold">12 Aba Road, GRA Phase 2</span>
-      </div>
-      <div className="ml-[4px] h-3 border-l-2 border-dotted border-black/25" />
-      <div className="flex items-center gap-2.5">
-        <span
-          className="h-2.5 w-2.5 rounded-full"
-          style={{ backgroundColor: RED }}
-        />
-        <span className="font-semibold">Trans Amadi</span>
-      </div>
-      <div className="mt-3 flex gap-1.5">
-        {["Regular", "Impromptu", "Premium"].map((t, i) => (
-          <span
-            key={t}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${i === 0 ? "bg-[#111] text-white" : "bg-black/[.06] text-black/60"}`}
-          >
-            {t}
-          </span>
-        ))}
-      </div>
-      <div
-        className="mt-3 flex items-center justify-between rounded-[12px] px-3 py-2 text-white"
-        style={{ backgroundColor: RED }}
-      >
-        <span className="font-semibold">Book rider</span>
-        <span className="font-black">₦5,000</span>
-      </div>
-    </div>
-  );
-}
-
-function TrackPreview() {
-  return (
-    <div className="relative h-[150px] overflow-hidden rounded-[18px] bg-white">
-      <svg
-        viewBox="0 0 260 150"
-        className="absolute inset-0 h-full w-full"
-        fill="none"
-      >
-        <path
-          d="M0 40 H260 M0 105 H260 M70 0 V150 M180 0 V150"
-          stroke="#eef0f3"
-          strokeWidth="14"
-        />
-        <path
-          id="hw-route"
-          d="M30 120 C 80 120, 70 40, 130 45 S 200 100, 230 30"
-          stroke="#ffb3a6"
-          strokeWidth="4"
-          strokeDasharray="2 9"
-          strokeLinecap="round"
-        />
-        <circle cx="30" cy="120" r="6" fill="#111" />
-        <circle cx="230" cy="30" r="7" fill={RED} />
-        <circle r="7" fill={RED} stroke="#fff" strokeWidth="3">
-          <animateMotion
-            dur="6s"
-            repeatCount="indefinite"
-            path="M30 120 C 80 120, 70 40, 130 45 S 200 100, 230 30"
-          />
-        </circle>
-      </svg>
-      <div className="absolute inset-x-2.5 bottom-2.5 flex items-center gap-2 rounded-[12px] bg-[#111] px-2.5 py-1.5 text-white">
-        <span className="grid h-6 w-6 place-items-center rounded-full bg-[#f8d3ea] text-[11px] font-black text-[#14133b]">
-          C
-        </span>
-        <span className="text-[12px] font-bold">Chinedu O.</span>
-        <span className="ml-auto text-[11px] text-white/70">4 min away</span>
-      </div>
-    </div>
-  );
-}
-
-function DeliveredPreview() {
-  return (
-    <div className="space-y-2">
-      <motion.div
-        initial={{ scale: 0.6, opacity: 0 }}
-        whileInView={{ scale: 1, opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ type: "spring", stiffness: 220, damping: 14, delay: 0.6 }}
-        className="flex items-center gap-3 rounded-[18px] bg-white p-3"
-      >
-        <span
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full"
-          style={{ backgroundColor: RED }}
-        >
-          <PackageCheck size={20} className="text-white" />
-        </span>
-        <span className="min-w-0">
-          <span className="block text-[13px] font-black">Delivered</span>
-          <span className="block truncate text-[12px] text-black/55">
-            PK-4C21B8 · handed over at the door
-          </span>
-        </span>
-      </motion.div>
-      <div className="flex items-center gap-2 rounded-[14px] bg-white/60 px-3 py-2 text-[12px] font-semibold text-black/60">
-        <span className="h-2 w-2 rounded-full bg-[#25d366]" /> WhatsApp alert
-        sent
-      </div>
-    </div>
-  );
-}
-
-const PREVIEWS = [BookPreview, TrackPreview, DeliveredPreview];
-
 function Asterisk({ className }: { className?: string }) {
   return (
     <span
@@ -215,105 +103,101 @@ export default function HowItWorks() {
         <div className="mx-auto max-w-3xl text-center">
           <motion.p
             {...rise()}
-            className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-black/45"
+            className="inline-flex items-center gap-2 rounded-full bg-[#14133b] py-1.5 pl-1.5 pr-4 text-[12px] font-bold uppercase tracking-[0.16em] text-white"
           >
-            <span className="h-px w-8 bg-black/30" /> How it works{" "}
-            <span className="h-px w-8 bg-black/30" />
+            <span
+              className="rounded-full px-2.5 py-1 text-[11px]"
+              style={{ backgroundColor: RED }}
+            >
+              3 steps
+            </span>
+            How it works
           </motion.p>
           <motion.h2
             {...rise(0.08)}
             id="how-title"
-            className="mt-5 text-[48px] font-black leading-[0.95] tracking-tight sm:text-7xl lg:text-[88px]"
+            className="mt-6 text-[48px] font-black leading-[0.95] tracking-tight sm:text-7xl lg:text-[88px]"
           >
-            Three steps to your{" "}
-            <span className="relative inline-block">
+            Three steps to
+            <br />
+            your{" "}
+            <motion.span
+              initial={{ rotate: 0, scale: 0.7, opacity: 0 }}
+              whileInView={{ rotate: -3, scale: 1, opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{
+                type: "spring",
+                stiffness: 200,
+                damping: 14,
+                delay: 0.35,
+              }}
+              className="inline-block rounded-[18px] px-4 pb-2 text-white sm:rounded-[26px] sm:px-6"
+              style={{ backgroundColor: RED }}
+            >
               door
-              <svg
-                aria-hidden
-                viewBox="0 0 200 20"
-                preserveAspectRatio="none"
-                className="absolute -bottom-2 left-0 h-3 w-full sm:-bottom-3 sm:h-4"
-                fill="none"
-              >
-                <motion.path
-                  d="M2 12 Q 20 2, 38 11 T 74 11 T 110 11 T 146 11 T 198 10"
-                  stroke="#f58ad0"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  whileInView={{ pathLength: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 1, delay: 0.5, ease }}
-                />
-              </svg>
-            </span>
+            </motion.span>
             <span style={{ color: RED }}>.</span>
           </motion.h2>
           <motion.p
             {...rise(0.16)}
-            className="mx-auto mt-7 max-w-md text-[16px] leading-relaxed text-black/60"
+            className="mx-auto mt-7 max-w-md text-[17px] leading-relaxed text-black/60"
           >
             From booking to the knock on your door, everything happens in the
             Pickars app.
           </motion.p>
         </div>
 
-        {/* fanned ticket cards, with a small app preview each */}
-        <div className="relative">
-          <ol className="relative mx-auto mt-16 grid max-w-5xl gap-6 md:mt-24 md:grid-cols-3 md:gap-0">
-            {STEPS.map(({ n, Icon, title, text, bg, chip, tilt, y }, i) => (
-              <motion.li
-                key={n}
-                initial={{ opacity: 0, y: 60, rotate: 0 }}
-                whileInView={{ opacity: 1, y: 0, rotate: tilt }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.8, delay: 0.15 + i * 0.12, ease }}
-                whileHover={{ rotate: 0, y: -12, scale: 1.03, zIndex: 10 }}
-                className="relative md:-mx-2 md:[translate:0_var(--y)]"
-                style={{ "--y": `${y}px` } as React.CSSProperties}
+        {/* fanned ticket cards */}
+        <ol className="mx-auto mt-16 grid max-w-5xl gap-6 md:mt-24 md:grid-cols-3 md:gap-0">
+          {STEPS.map(({ n, Icon, title, text, bg, chip, tilt, y }, i) => (
+            <motion.li
+              key={n}
+              initial={{ opacity: 0, y: 60, rotate: 0 }}
+              whileInView={{ opacity: 1, y: 0, rotate: tilt }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.8, delay: 0.15 + i * 0.12, ease }}
+              whileHover={{ rotate: 0, y: -12, scale: 1.03, zIndex: 10 }}
+              className="relative md:-mx-2 md:[translate:0_var(--y)]"
+              style={{ "--y": `${y}px` } as React.CSSProperties}
+            >
+              <div
+                className="flex min-h-[340px] flex-col justify-between px-7 pb-10 pt-10 text-[#14133b] sm:px-8"
+                style={{
+                  backgroundColor: bg,
+                  borderRadius: 26,
+                  WebkitMask: TICKET,
+                  mask: TICKET,
+                }}
               >
-                <div
-                  className="flex h-full min-h-[460px] flex-col justify-between gap-6 px-6 pb-10 pt-9 text-[#14133b] sm:px-8"
-                  style={{
-                    backgroundColor: bg,
-                    borderRadius: 26,
-                    WebkitMask: TICKET,
-                    mask: TICKET,
-                  }}
-                >
-                  <div>
-                    <div className="mb-5 flex items-center justify-between">
-                      <span
-                        className="grid h-11 w-11 place-items-center rounded-[14px] text-white"
-                        style={{ backgroundColor: chip }}
-                      >
-                        <Icon size={20} strokeWidth={2.2} />
-                      </span>
-                      <span className="text-[44px] font-black leading-none text-[#14133b]/10">
-                        {n}
-                      </span>
-                    </div>
-                    {React.createElement(PREVIEWS[i])}
-                  </div>
-                  <div>
-                    <p
-                      className="text-[13px] font-bold uppercase tracking-wider"
-                      style={{ color: RED }}
-                    >
-                      Step {n}
-                    </p>
-                    <h3 className="mt-2 text-[26px] font-black leading-tight tracking-tight">
-                      {title}
-                    </h3>
-                    <p className="mt-3 text-[15px] leading-relaxed text-[#14133b]/70">
-                      {text}
-                    </p>
-                  </div>
+                <div className="flex items-start justify-between">
+                  <span
+                    className="grid h-16 w-16 place-items-center rounded-[20px] text-white"
+                    style={{ backgroundColor: chip }}
+                  >
+                    <Icon size={28} strokeWidth={2.2} />
+                  </span>
+                  <span className="text-[56px] font-black leading-none text-[#14133b]/10">
+                    {n}
+                  </span>
                 </div>
-              </motion.li>
-            ))}
-          </ol>
-        </div>
+                <div>
+                  <p
+                    className="text-[13px] font-bold uppercase tracking-wider"
+                    style={{ color: RED }}
+                  >
+                    Step {n}
+                  </p>
+                  <h3 className="mt-2 text-[26px] font-black leading-tight tracking-tight">
+                    {title}
+                  </h3>
+                  <p className="mt-3 text-[15px] leading-relaxed text-[#14133b]/70">
+                    {text}
+                  </p>
+                </div>
+              </div>
+            </motion.li>
+          ))}
+        </ol>
       </div>
     </section>
   );
