@@ -12,20 +12,13 @@ import {
   FaTimes,
   FaCreditCard,
   FaCheck,
-  FaCalendarAlt,
 } from "react-icons/fa";
-import {
-
-  ArrowRight,
-  MapPin,
-  UserRound,
-  CreditCard,
-} from "lucide-react";
+import { ArrowRight, MapPin, UserRound, CreditCard } from "lucide-react";
 import { LiveMap } from "@/components/landing-page/home-sections/home-with-map-section";
 import { useDispatch, useSelector } from "react-redux";
 
 import { getManualRide } from "@/api/slices/manualRideSlice";
-import { verifyPayment } from "@/api/slices/paymentSlice";
+import { API_ORIGIN } from "@/utils/constants";
 import type { AppDispatch, RootState } from "@/api/store";
 
 const TRACKING_HISTORY_KEY = "recentTrackingIds";
@@ -37,54 +30,91 @@ const TrackingPage = () => {
     (state: RootState) => state.manualRide || {},
   );
 
-  const {
-    checkoutUrl,
-    reference,
-    isPaid: paymentSuccess,
-  } = useSelector((state: RootState) => state.payment || {});
-
   const [trackingId, setTrackingId] = useState("");
   const [searched, setSearched] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [demoDelivered, setDemoDelivered] = useState(false); // example map in the hero
+  const [paying, setPaying] = useState(false);
+  const [payNote, setPayNote] = useState<{ ok: boolean; text: string } | null>(
+    null,
+  );
 
-  // Payment Modal State
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const codeApi = (code: string, action: "pay" | "verify") =>
+    `${API_ORIGIN}/api/v1/admin/manual-ride-tracking/${encodeURIComponent(code)}/${action}`;
 
+  // load saved searches; open ?code=… (e.g. back from Paystack with ?reference=…)
   useEffect(() => {
     const saved = localStorage.getItem(TRACKING_HISTORY_KEY);
-    if (saved) setRecentSearches(JSON.parse(saved));
-  }, []);
-
-  // Auto-redirect to Paystack when checkout URL is ready
-  useEffect(() => {
-    if (checkoutUrl) {
-      window.location.href = checkoutUrl;
-    }
-  }, [checkoutUrl]);
-
-  // Handle Paystack Callback
-  useEffect(() => {
+    const list: string[] = saved ? JSON.parse(saved) : [];
     const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
     const ref = params.get("reference") || params.get("trxref");
+    const run = async () => {
+      setRecentSearches(list);
+      if (!code) return;
+      setTrackingId(code);
+      setSearched(true);
+      if (ref) {
+        try {
+          const r = await fetch(codeApi(code, "verify"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reference: ref }),
+          });
+          const j = await r.json().catch(() => ({}));
+          setPayNote(
+            r.ok && j.status === "paid"
+              ? { ok: true, text: "Payment received. Thank you!" }
+              : {
+                  ok: false,
+                  text:
+                    j.message ||
+                    "We couldn't confirm that payment yet. It can take a minute; refresh to check again.",
+                },
+          );
+        } catch {
+          setPayNote({
+            ok: false,
+            text: "We couldn't confirm that payment yet. Refresh to check again.",
+          });
+        }
+        window.history.replaceState(
+          null,
+          "",
+          `/app/tracking?code=${encodeURIComponent(code)}`,
+        );
+      }
+      dispatch(getManualRide(code));
+    };
+    run();
+  }, [dispatch]);
 
-    if (ref && currentRide?._id) {
-      dispatch(
-        verifyPayment({
-          orderID: currentRide._id,
-          reference: ref,
-        }),
-      );
+  const startPayment = async () => {
+    const code = currentRide?.trackingCode || currentRide?.trackingId;
+    if (!code || paying) return;
+    setPaying(true);
+    setPayNote(null);
+    try {
+      const r = await fetch(codeApi(code, "pay"), { method: "POST" });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.authorizationUrl) {
+        window.location.href = j.authorizationUrl;
+        return;
+      }
+      setPayNote({
+        ok: false,
+        text:
+          j.message || "Payments are unavailable right now. Please try again.",
+      });
+      if (j.code === "ALREADY_PAID") dispatch(getManualRide(code));
+    } catch {
+      setPayNote({
+        ok: false,
+        text: "Payments are unavailable right now. Please try again.",
+      });
     }
-  }, [dispatch, currentRide?._id]);
-
-  // Show success message after payment verification
-  useEffect(() => {
-    if (paymentSuccess && currentRide) {
-      setShowPaymentModal(false);
-      dispatch(getManualRide(currentRide._id));
-    }
-  }, [paymentSuccess, currentRide, dispatch]);
+    setPaying(false);
+  };
 
   const saveToHistory = (id: string) => {
     if (!id.trim()) return;
@@ -207,7 +237,8 @@ const TrackingPage = () => {
   ];
   const when = (t?: string) => (t ? formatDate(t) : null);
 
-  const isRidePaid = currentRide?.paid?.isPaid === true;
+  const payment = currentRide?.payment as
+    { paid: boolean; amountDue: number; canPay: boolean } | undefined;
 
   const formatDate = (dateString?: string) => {
     if (!dateString)
@@ -454,6 +485,11 @@ const TrackingPage = () => {
                       />
                       {statusInfo?.label}
                     </span>
+                    {payment?.paid && (
+                      <span className="inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-4 py-2.5 text-[14px] font-bold md:self-auto">
+                        <FaCheck size={12} /> Paid
+                      </span>
+                    )}
                   </div>
 
                   {/* stage track */}
@@ -481,26 +517,49 @@ const TrackingPage = () => {
                   </ol>
                 </div>
 
-                {/* Payment Banner */}
-                {isRidePaid && (
-                  <div className="flex flex-col items-start justify-between gap-4 rounded-[28px] bg-white p-6 sm:flex-row sm:items-center sm:p-7">
-                    <div className="flex items-center gap-4">
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-[#ff0000]/10 text-[#ff0000]">
-                        <FaCreditCard size={20} />
-                      </span>
-                      <div>
-                        <p className="text-[17px] font-bold">Payment</p>
-                        <p className="text-[14px] text-black/55">
-                          Complete payment by clicking this button
-                        </p>
-                      </div>
+                {/* payment */}
+                {payNote && (
+                  <div
+                    role="status"
+                    className={`flex items-center gap-3 rounded-[22px] px-5 py-4 text-[15px] font-semibold ${
+                      payNote.ok
+                        ? "bg-emerald-50 text-emerald-800"
+                        : "bg-[#ff0000]/[.07] text-[#b00000]"
+                    }`}
+                  >
+                    {payNote.ok ? <FaCheckCircle /> : <FaCreditCard />}{" "}
+                    {payNote.text}
+                  </div>
+                )}
+                {payment?.canPay && (
+                  <div className="flex flex-col items-start justify-between gap-5 rounded-[28px] bg-white p-6 sm:flex-row sm:items-center sm:p-8">
+                    <div>
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-black/40">
+                        Payment due
+                      </p>
+                      <p className="mt-2 flex items-baseline gap-1">
+                        <span className="text-[22px] font-bold text-[#ff0000]">
+                          ₦
+                        </span>
+                        <span className="text-[44px] font-black leading-none tracking-tight">
+                          {Number(payment.amountDue || 0).toLocaleString()}
+                        </span>
+                      </p>
+                      <p className="mt-2 text-[14px] text-black/55">
+                        Pay securely by card, bank transfer or USSD with
+                        Paystack.
+                      </p>
                     </div>
                     <button
-                      onClick={() => setShowPaymentModal(true)}
-                      className="rounded-full bg-[#ff0000] px-7 py-3.5 text-[15px] font-bold text-white transition-colors hover:bg-black"
+                      type="button"
+                      onClick={startPayment}
+                      disabled={paying}
+                      className="flex w-full items-center justify-between gap-6 rounded-full bg-[#ff0000] py-2 pl-7 pr-2 text-[16px] font-bold text-white transition-colors hover:bg-black disabled:opacity-70 sm:w-auto"
                     >
-                      Pay now · ₦
-                      {(currentRide.totalPrice || 0).toLocaleString()}
+                      {paying ? "Opening Paystack…" : "Pay now"}
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-black/15">
+                        <ArrowRight size={18} />
+                      </span>
                     </button>
                   </div>
                 )}
@@ -657,176 +716,11 @@ const TrackingPage = () => {
                     ))}
                   </ol>
                 </div>
-
-                {/* Payment Receipt */}
-                {(paymentSuccess || isRidePaid) && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="rounded-[28px] bg-white p-6 sm:p-10"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div>
-                        <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-black/40">
-                          Payment receipt
-                        </p>
-                        <p className="mt-3 flex items-baseline gap-1">
-                          <span className="text-[24px] font-bold text-[#ff0000]">
-                            ₦
-                          </span>
-                          <span className="text-[48px] font-black tracking-tight sm:text-[56px]">
-                            {(
-                              currentRide.discountedPrice ||
-                              currentRide.totalPrice ||
-                              0
-                            ).toLocaleString()}
-                          </span>
-                        </p>
-                      </div>
-                      <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-[13px] font-bold text-emerald-700">
-                        <FaCheck /> Paid
-                      </span>
-                    </div>
-
-                    <dl className="mt-8 grid gap-x-10 gap-y-5 border-t border-black/[.06] pt-8 sm:grid-cols-2">
-                      {[
-                        {
-                          Icon: FaCalendarAlt,
-                          k: "Date & time",
-                          v: formatDate(currentRide.paid?.timestamp),
-                          mono: false,
-                        },
-                        {
-                          Icon: FaCheckCircle,
-                          k: "Reference",
-                          v: currentRide.paid?.details?.reference || reference,
-                          mono: true,
-                        },
-                        {
-                          Icon: FaCreditCard,
-                          k: "Payment method",
-                          v: "Card via Paystack",
-                          mono: false,
-                        },
-                        {
-                          Icon: FaUser,
-                          k: "Billed to",
-                          v: `${currentRide.customer?.firstName ?? ""} ${currentRide.customer?.lastName ?? ""}`,
-                          mono: false,
-                        },
-                        {
-                          Icon: FaMapMarkerAlt,
-                          k: "Tracking ID",
-                          v: currentRide.trackingCode || currentRide.trackingId,
-                          mono: true,
-                        },
-                      ].map(({ Icon, k, v, mono }) => (
-                        <div key={k} className="flex gap-3">
-                          <Icon className="mt-1 text-black/30" />
-                          <div>
-                            <dt className="text-[13px] text-black/45">{k}</dt>
-                            <dd
-                              className={`text-[15px] font-semibold ${mono ? "font-mono" : ""}`}
-                            >
-                              {v}
-                            </dd>
-                          </div>
-                        </div>
-                      ))}
-                    </dl>
-
-                    <p className="mt-8 border-t border-black/[.06] pt-6 text-center text-[13px] text-black/40">
-                      This is a computer-generated receipt. No signature
-                      required. Thank you for choosing Pickars!
-                    </p>
-                  </motion.div>
-                )}
               </div>
             ) : null}
           </motion.div>
         )}
       </div>
-
-      {/* Payment Confirmation Modal */}
-      {showPaymentModal && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[200] p-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-3xl max-w-md w-full overflow-hidden"
-          >
-            <div className="p-8">
-              <div className="flex justify-between items-start mb-6">
-                <div>
-                  <h2 className="text-2xl font-bold">Complete Payment</h2>
-                  <p className="text-gray-500 mt-1">
-                    Please make a manual bank transfer
-                  </p>
-                </div>
-                <button
-                  onClick={() => setShowPaymentModal(false)}
-                  className="text-gray-400 hover:text-gray-600"
-                >
-                  <FaTimes size={20} />
-                </button>
-              </div>
-
-              {/* Amount Section */}
-              <div className="bg-gray-50 rounded-2xl p-5 mb-6">
-                <p className="text-sm text-gray-500 mb-1">Amount to pay</p>
-                <p className="text-3xl font-bold text-red-600">
-                  • ₦{(currentRide?.totalPrice || 0).toLocaleString()}
-                </p>
-              </div>
-
-              {/* Bank Account Details */}
-              <div className="border border-gray-100 rounded-2xl p-5 mb-6 space-y-4 bg-gray-50/50">
-                <div>
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                    Bank Name
-                  </p>
-                  <p className="text-lg font-bold text-gray-800">OPay</p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                    Account Number
-                  </p>
-                  <p className="text-xl font-mono font-bold text-gray-900 tracking-wide">
-                    6444788035
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                    Account Name
-                  </p>
-                  <p className="text-md font-bold text-gray-800">
-                    PICKARS COURIER LIMITED
-                  </p>
-                </div>
-              </div>
-
-              {/* Payment Instructions */}
-              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-800">
-                <p className="font-semibold mb-1">⚠️ Important Instruction:</p>
-                <p>
-                  Please use your <strong>Booking ID</strong> as the
-                  narration/payment reference so we can confirm your payment
-                  automatically.
-                </p>
-              </div>
-            </div>
-
-            <div className="border-t px-8 py-6 flex gap-3">
-              <button
-                onClick={() => setShowPaymentModal(false)}
-                className="flex-1 py-4 rounded-2xl border border-gray-200 font-semibold hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-            </div>
-          </motion.div>
-        </div>
-      )}
     </main>
   );
 };
