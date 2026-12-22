@@ -6,8 +6,8 @@
 import axios from "axios";
 import Cookies from "js-cookie";
 
-const API_BASE_URL = `https://pickurps-server.onrender.com/api/v1/admin/`;
-const API_BASE_URL_TRACK = `https://pickurps-server.onrender.com/api/`;
+const API_BASE_URL = `https://www.pickars.dev/api/v1/admin/`;
+const API_BASE_URL_TRACK = `https://www.pickars.dev/api/`;
 
 const INACTIVITY_TIMEOUT = 30 * 60 * 1000; // 30 minutes in milliseconds
 const LAST_ACTIVITY_KEY = "last_activity_time";

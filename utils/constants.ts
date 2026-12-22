@@ -11,7 +11,7 @@ export const baseUrl =
 
 /** Pickars API (server) origin — used by the public pay-by-link page. */
 export const API_ORIGIN = (
-  process.env.NEXT_PUBLIC_API_URL || "https://pickurps-server.onrender.com"
+  process.env.NEXT_PUBLIC_API_URL || "https://www.pickars.dev"
 ).replace(/\/+$/, "");
 
 /** Pickars WhatsApp number (international digits) for "text PAY" links. Optional. */
