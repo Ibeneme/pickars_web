@@ -23,6 +23,7 @@ import TownMarquee from "@/components/landing-page/home-sections/sub-sections/ci
 import WhyPickars from "@/components/landing-page/home-sections/why-pickars";
 import FeatureSlider from "@/components/landing-page/home-sections/featureslider";
 import PickarsVendors from "@/components/landing-page/home-sections/vendors";
+import AppDemos, { AppOverview } from "@/components/landing-page/home-sections/app-demos";
 
 const TITLE = "Pickars: Your doorstep deliveries, redefined";
 const DESCRIPTION =
@@ -58,14 +59,13 @@ const homeSchema = graph(
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-white text-slate-900">
+    <div className="min-h-screen w-full overflow-x-clip bg-white text-slate-900">
       <JsonLd data={homeSchema} />
-      <div className="w-full max-w-full overflow-hidden">
+      <div className="w-full max-w-full overflow-x-clip">
         <RiderPage />
-        <FeatureSlider />
-        <PickarsVendors />
 
-        <PickarsIntro />
+        <AppOverview />
+        <AppDemos />
         <HomeWithMapSection />
         <div style={{ marginTop: -120 }}>
           <FAQsClientPage limit={4} />
