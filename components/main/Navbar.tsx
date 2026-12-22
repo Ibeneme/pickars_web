@@ -58,10 +58,20 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [storesOpen, setStoresOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
-  // the navbar always keeps its top-of-page look (separate white pills) and
-  // never hides while scrolling, on every page
+  // never hides; at the top it shows the separate white pills, once scrolled
+  // it becomes one full-width white bar
   const hidden = false;
-  const onHero = true;
+  const [onHero, setOnHero] = useState(true);
+  useEffect(() => {
+    const onScroll = () => {
+      const top = window.scrollY < 40;
+      setOnHero(top);
+      if (top) setStoresOpen(false);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const storesRef = useRef<HTMLDivElement>(null);
 
   // stores dropdown: close on outside click or Escape
@@ -101,11 +111,11 @@ const Navbar = () => {
         initial={false}
         animate={{ y: hidden && !menuOpen && !storesOpen ? -120 : 0 }}
         transition={{ type: "spring", stiffness: 380, damping: 38 }}
-        className={`fixed inset-x-0 top-0 z-[100] px-4 font-['Lufga'] transition-[padding] duration-500 sm:px-6 ${onHero ? "pt-8" : "pt-3"}`}
+        className={`fixed inset-x-0 top-0 z-[100] px-4 font-['Lufga'] transition-[padding] duration-500 sm:px-6 ${onHero ? "pt-8" : "bg-white pt-0"}`}
       >
         <div
           className={`mx-auto flex items-center justify-between rounded-full transition-all duration-500 ${
-            onHero ? "max-w-7xl" : "h-[58px] max-w-[1120px] bg-white pl-4 pr-2"
+            onHero ? "max-w-7xl" : "h-[68px] max-w-7xl rounded-none"
           }`}
         >
           {/* logo */}
