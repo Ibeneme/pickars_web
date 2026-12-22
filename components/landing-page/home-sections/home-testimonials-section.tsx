@@ -115,8 +115,9 @@ const getInitials = (name: string) => {
   return `${first}${last}`.toUpperCase();
 };
 
-// tilted black panel, like a cut-out sticker
-const PANEL = "polygon(3% 6%, 97% 0%, 100% 92%, 0% 100%)";
+// black ticket panel: round notches bitten out of the top and bottom edges
+const PANEL =
+  "radial-gradient(circle 9px at 50% 0, #0000 98%, #000) top / 36px 51% repeat-x, radial-gradient(circle 9px at 50% 100%, #0000 98%, #000) bottom / 36px 51% repeat-x";
 
 export default function HomeTestimonialsSection(): React.JSX.Element {
   const n = testimonials.length;
@@ -209,13 +210,15 @@ export default function HomeTestimonialsSection(): React.JSX.Element {
               </div>
 
               <div
-                className="-mx-1 bg-black px-6 py-7 text-white sm:px-7 sm:py-9"
+                className="bg-black px-6 py-8 text-white sm:px-7 sm:py-9"
                 style={{
-                  clipPath: PANEL,
+                  WebkitMask: PANEL,
+                  mask: PANEL,
+                  borderRadius: 20,
                   transform: `rotate(${i % 2 ? 1.5 : -1.5}deg)`,
                 }}
               >
-                <p className="text-[34px] font-black uppercase leading-[0.92] tracking-tight sm:text-[44px]">
+                <p className="text-[34px] font-black leading-[0.95] tracking-tight sm:text-[44px]">
                   {HEADLINES[i]}
                 </p>
               </div>
