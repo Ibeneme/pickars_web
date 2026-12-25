@@ -22,10 +22,11 @@ declare global {
   }
 }
 
-/** /track/<token> and /pay/<token> are private links: count the page, not the token. */
+/** /track/<token>, /receipt/<token> and /pay/<token> are private links: count the page, not the token. */
 export const cleanPath = (p: string) =>
   (p || "/")
     .replace(/^\/track\/[^/]+.*/, "/track/*")
+    .replace(/^\/receipt\/[^/]+.*/, "/receipt/*")
     .replace(/^\/pay\/[^/]+.*/, "/pay/*")
     .slice(0, 120);
 

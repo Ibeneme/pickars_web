@@ -27,6 +27,6 @@ export const PUBLIC_ROUTES: SitemapRoute[] = [
  * Paths that must be kept out of search results and crawlers. These also
  * render without the marketing Navbar/Footer (see MainLayout) — /pay is the
  * focused pay-by-link checkout for WhatsApp orders, /track the public live
- * tracking page shared from the app.
+ * tracking page shared from the app, /receipt the page a receipt's scan code opens.
  */
-export const PRIVATE_PATHS = ["/admin", "/investors", "/auth", "/api", "/pay", "/track"] as const;
+export const PRIVATE_PATHS = ["/admin", "/investors", "/auth", "/api", "/pay", "/track", "/receipt"] as const;
